@@ -6,12 +6,13 @@
 # block walk projects\, generate the matching .lpi / .dproj for every main
 # source it finds, and then compile them.
 #
-# Generate and build in one command (run from the repository root; after
-# "make.cmd all" the tool sits in %PMMAKE_OUT%\bin, default C:\Temp\Z-PasMake):
-#   %PMMAKE_OUT%\bin\pmmake.exe examples\autogen_pack\autogen.pms --build --mode=Release
+# Generate and build in one command (run from the repository root; build
+# pmmake first as described in BUILD.md, then set PM to pmmake.exe, default
+# C:\Temp\Z-PasMake\bin\pmmake.exe):
+#   %PM% examples\autogen_pack\autogen.pms --build --mode=Release
 #
 # Only show what would be generated, without writing anything:
-#   %PMMAKE_OUT%\bin\pmmake.exe examples\autogen_pack\autogen.pms --dry-run
+#   %PM% examples\autogen_pack\autogen.pms --dry-run
 #
 # The script language accepts four comment styles (all are ignored by the
 # parser and never copied into a generated project file):
