@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // Z-PasMake - project files for the tool itself.
 //
-//   pmmake.exe pmmake.script --build --mode=Release
+//   pmmake.exe pmmake.pms --build --mode=Release
 //
 // writes the three project files that ship with the repository and then
 // builds them:
