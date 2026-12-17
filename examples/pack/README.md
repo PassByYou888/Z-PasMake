@@ -4,7 +4,7 @@ This folder is the "batch" proof of the tool: one script generates five `.lpi`
 and two `.dproj`, then builds all seven with `lazbuild` and `msbuild`.
 
 ```
-pmmake pack.script --build --mode=Release
+pmmake pack.pms --build --mode=Release
 ```
 
 Output (measured on this machine, Lazarus 4.8 / FPC 3.2.2 / Delphi 37.0):
@@ -65,7 +65,7 @@ at create time the window is not mapped yet, so a screenshot taken there is empt
 
 ## First run on another machine
 
-`common.script` holds the only setting worth editing:
+`common.pms` holds the only setting worth editing:
 
 ```pascal
 set out  = 'bin';         // where the executables go
@@ -76,7 +76,7 @@ the first directory that holds `PM.Define.inc` or `src\PM.Define.inc` (legacy
 `Z.Define.inc` layouts are also recognized), so no
 script in this pack hard-codes where the library lives.  If the library sits
 somewhere that is not an ancestor of `examples\pack`, add one line to
-`common.script` to override it:
+`common.pms` to override it:
 
 ```pascal
 set zlib = '..\..\src';
