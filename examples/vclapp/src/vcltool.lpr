@@ -33,7 +33,7 @@ uses
   SysUtils, PM.Core, PM.Parsing, PM.PascalStrings, PM.UPascalStrings;
 
 var
-  { PM.Parsing's cross-compiler string alias: TUPascalString under FPC. }
+  { Z.Parsing's cross-compiler string alias: TUPascalString under FPC. }
   s: TP_String;
   p: TTextParsing;
 begin
