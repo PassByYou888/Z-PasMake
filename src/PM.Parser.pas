@@ -50,7 +50,7 @@ unit PM.Parser;
   file that is missing gets generated while every one that already exists is
   corrected unless the body says otherwise.
 
-  Every path in the script is relative to the directory of the .script file it
+  Every path in the script is relative to the directory of the .pms file it
   appears in (a pushed stack handles 'include'), and is resolved to an absolute
   path right here.  Writers later turn it back into a relative path — the tool
   never stores a "relative from somewhere else" path, because that is where
@@ -769,7 +769,7 @@ begin
     DisposeObject(FDefaults);
   FScript := TPMScript.Create;
   FDefaults := TPMProject.Create;
-  fake := PAbsolute(PCombine(baseDir, 'memory.script'));
+  fake := PAbsolute(PCombine(baseDir, 'memory.pms'));
   FScript.FileName := fake;
 
   FBindings.Clear;
