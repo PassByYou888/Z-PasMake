@@ -6,8 +6,8 @@
 // are all emitted correctly.
 // ---------------------------------------------------------------------------
 
-// ${zlib} is provided by pmmake itself (auto-detected Z library root), so the
-// script carries no hard-coded path to the library.
+// ${zlib} is provided by pmmake itself (auto-detected runtime library root), so
+// the script carries no hard-coded path to the library.
 set out  = '..\bin';
 
 defaults begin

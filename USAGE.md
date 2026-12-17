@@ -218,16 +218,16 @@ include 'common.script';        // 引入共享设置
 
 ### 5.3 内置变量 `${zlib}`
 
-pmmake 解析脚本时自动探测 Z 库根目录（包含 `Z.Define.inc` 的目录）：
+pmmake 解析脚本时自动探测基础库根目录（包含 `PM.Define.inc` 的目录，兼容旧版 `Z.Define.inc`）：
 
 1. 从脚本所在目录开始。
-2. 对每个祖先目录 `d`：先看 `<d>\src\Z.Define.inc` 是否存在，存在则取 `<d>\src`；否则看 `<d>\Z.Define.inc`，存在则取 `d`。
+2. 对每个祖先目录 `d`：先看 `<d>\src\PM.Define.inc` 是否存在，存在则取 `<d>\src`；否则看 `<d>\PM.Define.inc`，存在则取 `d`；然后兼容检查 `<d>\src\Z.Define.inc` / `<d>\Z.Define.inc`。
 3. 一直向上直到卷根。
 
 因此脚本里写 `unitpath = '${zlib}';` 即可在两种布局下通用：
 
-- 作者工作树：`D:\CoreLibrary\pascal_make_tool\examples\...` → 向上命中 `D:\CoreLibrary\Z.Define.inc` → 取 `D:\CoreLibrary`。
-- 发布仓库：`<repo>\examples\...` → 向上命中 `<repo>\src\Z.Define.inc` → 取 `<repo>\src`。
+- 发布仓库：`<repo>\examples\...` → 向上命中 `<repo>\src\PM.Define.inc` → 取 `<repo>\src`。
+- 作者工作树：`D:\CoreLibrary\pascal_make_tool\examples\...` → 向上命中 `D:\CoreLibrary\Z.Define.inc` → 取 `D:\CoreLibrary`（旧布局兼容）。
 
 需要指向别处时显式覆盖：`set zlib = '..\third_party\zlib';`。
 
@@ -389,7 +389,7 @@ examples\pack\bin\delphi\pack_vcl.exe --auto --log=..\shots\vcl.log --shot=..\sh
 4. **Delphi 搜索路径**：
    - 依赖 IDE 全局库路径时保持 `emitpaths = auto`；
    - 需要在干净机器或 CI 上 msbuild 时设 `emitpaths = on`，让 `.dproj` 自包含相对 `unitpath`。
-5. **链接 Z 库**：`unitpath = '${zlib}';`，让 pmmake 自动定位 Z 库；不放在祖先目录时用 `set zlib = '...'` 指定。
+5. **链接基础库**：`unitpath = '${zlib}';`，让 pmmake 自动定位随仓库分发的 PM 基础库；不放在祖先目录时用 `set zlib = '...'` 指定。
 6. **只做生成**：把 `pmmake xxx.script` 接入你的构建前步骤；要生成+编译就用 `--build --mode=Release`。
 7. **CI / 无人值守**：先 `--doctor`，再 `pmmake script --build --mode=Release --quiet`，检查退出码。
 8. **不要手改生成文件**：工具只修正自己负责的字段，手改的部分虽能保留，但 `pmmake` 重跑会刷新编译选项和路径。

@@ -1,14 +1,14 @@
 # Z-PasMake (pmmake)
 
-> Z-PasMake (`pmmake`) is a small project-file generator and build driver for Object Pascal. From one plain-text `.script` file it writes native Lazarus/FPC `.lpi` and Delphi `.dproj` project files next to their `.lpr` / `.dpr` sources, then can compile them immediately through `lazbuild` / `msbuild`. Every generated path is relative to the project file, so the repository is self-contained and copyable. Written in Object Pascal (PM.* units), builds with FPC 3.2.2 / Lazarus 4.x and Delphi (tested with Delphi 37.0), and links the Z library vendored in `src\`.
+> Z-PasMake (`pmmake`) is a small project-file generator and build driver for Object Pascal. From one plain-text `.script` file it writes native Lazarus/FPC `.lpi` and Delphi `.dproj` project files next to their `.lpr` / `.dpr` sources, then can compile them immediately through `lazbuild` / `msbuild`. Every generated path is relative to the project file, so the repository is self-contained and copyable. Written in Object Pascal (PM.* units), builds with FPC 3.2.2 / Lazarus 4.x and Delphi (tested with Delphi 37.0), and links the PM runtime library vendored in `src\`.
 >
-> Z-PasMake（`pmmake`）是一个面向 Object Pascal 的小型工程文件生成器与构建驱动工具。它从一份纯文本 `.script` 脚本，在 `.lpr` / `.dpr` 旁边生成 Lazarus/FPC 的 `.lpi` 与 Delphi 的 `.dproj` 原生工程文件，并可直接调用 `lazbuild` / `msbuild` 编译。写进工程文件的每一条路径都是相对路径，仓库自包含、可整体复制。工具本身用 Object Pascal 编写，支持 FPC 3.2.2 / Lazarus 4.x 与 Delphi（已用 Delphi 37.0 实测），并链接随仓库放在 `src\` 中的 Z 库。
+> Z-PasMake（`pmmake`）是一个面向 Object Pascal 的小型工程文件生成器与构建驱动工具。它从一份纯文本 `.script` 脚本，在 `.lpr` / `.dpr` 旁边生成 Lazarus/FPC 的 `.lpi` 与 Delphi 的 `.dproj` 原生工程文件，并可直接调用 `lazbuild` / `msbuild` 编译。写进工程文件的每一条路径都是相对路径，仓库自包含、可整体复制。工具本身用 Object Pascal 编写，支持 FPC 3.2.2 / Lazarus 4.x 与 Delphi（已用 Delphi 37.0 实测），并链接随仓库放在 `src\` 中的 PM 基础库。
 
 ## Key facts
 
 - Repository: https://github.com/PassByYou888/Z-PasMake
 - License: MIT
-- Implementation language: Object Pascal (Delphi + FPC compatible, Z library based)
+- Implementation language: Object Pascal (Delphi + FPC compatible, PM runtime library based)
 - Verified environment: Windows x64, Lazarus 4.8 + FPC 3.2.2 (`lazbuild`), Delphi 37.0 Win64 (`msbuild`)
 - Outputs: `.lpi` (Lazarus / FPC) and `.dproj` (Delphi / msbuild / dcc32 / dcc64), generated beside the main source file
 - Two front ends built from the same engine: `cli\pmmake.exe` (console) and `gui\pmmake_gui.exe` (LCL form designed in `gui\PM.UI.Main.lfm` + `PM.UI.Main.pas`)
@@ -16,7 +16,7 @@
 - Build driver: `make.cmd [all | cli | gui | delphi | gen | doctor | clean]`, output root `%PMMAKE_OUT%` (default `C:\Temp\Z-PasMake`)
 - No IDL, no runtime, no external packages: one native executable
 - Script language: line oriented, `set` variables + `${name}` expansion, `include`, `defaults`, `project`, `enumerate`, `discover`
-- Built-in variable `${zlib}`: auto-detects the Z library root (directory holding `Z.Define.inc`) by walking up from the script folder; works in the authoring tree and the published repository without path edits
+- Built-in variable `${zlib}`: auto-detects the runtime library root (directory holding `PM.Define.inc`, or legacy `Z.Define.inc`) by walking up from the script folder; works in the published repository and the authoring tree without path edits
 - LLM entry point: `llm.txt` (this file)
 - Chinese README: `README.md`; English README: `README_en.md`; Chinese usage guide: `USAGE.md`; English usage guide: `USAGE_en.md`
 
@@ -40,7 +40,7 @@ It writes or surgically corrects the project files, and can immediately build th
 ```
 cli\                      pmmake command line front end (.lpr / .dpr / .dproj / .lpi)
 gui\                      pmmake GUI front end (LCL: PM.UI.Main.lfm + PM.UI.Main.pas, .lpi)
-src\                      tool units PM.*.pas plus the vendored Z library units
+src\                      tool and vendored PM runtime units (PM.*.pas / PM.Define.inc)
 examples\hello\           one console program, generated twice (.lpi and .dproj)
 examples\lclapp\          Lazarus LCL window, .lfm + .pas
 examples\vclapp\          Delphi VCL window plus a console tool
@@ -56,7 +56,7 @@ llm.txt                   LLM entry point (this file)
 LICENSE                   MIT
 ```
 
-The Z library units in `src\` are part of the repository; no project file or script references anything outside the repository.
+The PM runtime units in `src\` are part of the repository; no project file or script references anything outside the repository.
 
 ## Core capabilities
 
@@ -113,7 +113,7 @@ include 'common.script';        // shared settings, paths relative to the includ
 defaults begin                  // inherited by subsequent projects
   kind        = console;
   apptype     = console;
-  unitpath    = '${zlib}';      // built-in: Z library root auto-detection
+  unitpath    = '${zlib}';      // built-in: runtime library root auto-detection
   output      = '${out}';
   intdir      = '..\build\app';
   optimize    = 2;
@@ -154,7 +154,7 @@ Path rules:
 Variables:
 
 - `${name}` expansion anywhere a value is accepted; `set name = '...';` binds a variable; unknown `${name}` is kept verbatim and reported.
-- `${zlib}` is built in. Detection: starting at the script directory and walking up, for each ancestor `d`: if `<d>\src\Z.Define.inc` exists use `<d>\src`; else if `<d>\Z.Define.inc` exists use `d`. An explicit `set zlib = '...';` overrides it.
+- `${zlib}` is built in. Detection: starting at the script directory and walking up, for each ancestor `d`: if `<d>\src\PM.Define.inc` exists use `<d>\src`; else if `<d>\PM.Define.inc` exists use `d`; legacy `<d>\src\Z.Define.inc` / `<d>\Z.Define.inc` are still accepted. An explicit `set zlib = '...';` overrides it.
 - FPC rejects a drive root as a unit path (`-FuX:\` -> `Path "X:\" not found`); point at a real subdirectory or a link.
 
 ### Project attributes
@@ -322,4 +322,4 @@ Not verified / boundaries:
 
 ## Keywords
 
-Z-PasMake, pmmake, Pascal, Object Pascal, Delphi, FPC, Lazarus, Free Pascal, `.lpi`, `.lpr`, `.dproj`, `.dpr`, project file generator, build driver, build script, `build.script`, script-driven build, Lazarus project generator, Delphi project generator, lazbuild, msbuild, dcc32, dcc64, Win32, Win64, multi-project, batch build, project tree build, discover, scan, unitpath, unit search path, OtherUnitFiles, DCC_UnitSearchPath, emitpaths, build modes, Debug, Release, conditional defines, packages, requires, application icon, DPI, LCL, VCL, FMX, console, GUI, LFM, DFM, Z library, `${zlib}`, relative paths, no absolute paths, deterministic output, idempotent generation, surgical correction, environment gate, `--doctor`, `--dry-run`, `--dump`, `--build`, `--mode`, `--rebuild`, `--ignore-env`, `--build-tree`, `--jobs`, `--target`, `--depth`, `--log-dir`, make.cmd, PMMAKE_OUT, LLM entry point, llm.txt, 工程文件生成器, 构建脚本, 多工程, 批量构建, 相对路径, 零绝对路径, 最小改写, 幂等生成, 环境检查, 使用指南
+Z-PasMake, pmmake, Pascal, Object Pascal, Delphi, FPC, Lazarus, Free Pascal, `.lpi`, `.lpr`, `.dproj`, `.dpr`, project file generator, build driver, build script, `build.script`, script-driven build, Lazarus project generator, Delphi project generator, lazbuild, msbuild, dcc32, dcc64, Win32, Win64, multi-project, batch build, project tree build, discover, scan, unitpath, unit search path, OtherUnitFiles, DCC_UnitSearchPath, emitpaths, build modes, Debug, Release, conditional defines, packages, requires, application icon, DPI, LCL, VCL, FMX, console, GUI, LFM, DFM, PM runtime library, `${zlib}`, relative paths, no absolute paths, deterministic output, idempotent generation, surgical correction, environment gate, `--doctor`, `--dry-run`, `--dump`, `--build`, `--mode`, `--rebuild`, `--ignore-env`, `--build-tree`, `--jobs`, `--target`, `--depth`, `--log-dir`, make.cmd, PMMAKE_OUT, LLM entry point, llm.txt, 工程文件生成器, 构建脚本, 多工程, 批量构建, 相对路径, 零绝对路径, 最小改写, 幂等生成, 环境检查, 使用指南

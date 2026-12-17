@@ -29,7 +29,7 @@ builds=7 buildfailed=0
 | `01_hello` (`.dpr`) | console | `.dproj` | the same program through Delphi |
 | `02_args` | console | `.lpi` | a generated project is a normal tool (switches, exit codes) |
 | `03_scanlib` | console | `.lpi` | three units in three folders found by `scan = on`, no path written |
-| `04_zlib` | console | `.lpi` | `unitpath` really reaches the Z library (`TTextParsing`) |
+| `04_zlib` | console | `.lpi` | `unitpath` really reaches the PM runtime library (`TTextParsing`) |
 | `05_lcl` | LCL GUI | `.lpi` | `.lfm` + `.pas`, form resource, self-testing |
 | `06_vcl` | VCL GUI | `.dproj` | `.dfm` + `.pas`, self-testing, Delphi only |
 
@@ -72,7 +72,8 @@ set out  = 'bin';         // where the executables go
 ```
 
 `${zlib}` is built into pmmake: it walks up from the script folder and picks
-the first directory that holds `Z.Define.inc` (or `src\Z.Define.inc`), so no
+the first directory that holds `PM.Define.inc` or `src\PM.Define.inc` (legacy
+`Z.Define.inc` layouts are also recognized), so no
 script in this pack hard-codes where the library lives.  If the library sits
 somewhere that is not an ancestor of `examples\pack`, add one line to
 `common.script` to override it:

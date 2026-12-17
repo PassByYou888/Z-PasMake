@@ -6,9 +6,9 @@
 //
 // Every path below is relative to THIS script file:
 //   ..\src        = the folder that holds hello.dpr / hello.lpr
-// ${zlib} is a built-in variable: pmmake locates the Z library starting from
-// this script folder, so the same script works in the authoring tree and in
-// the published repository without any path edit.
+// ${zlib} is a built-in variable: pmmake locates the runtime library starting
+// from this script folder, so the same script works in the authoring tree and
+// in the published repository without any path edit.
 //
 // Two projects, one source folder: the same program is built once with FPC
 // (hello.lpi -> bin\hello.exe) and once with Delphi (hello.dproj ->

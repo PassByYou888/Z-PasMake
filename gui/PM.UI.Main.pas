@@ -277,7 +277,8 @@ begin
     that asks the window to paint itself would only get stale or black pixels. }
   if FAutoWait > 0 then
     begin
-      deadline := Now + (FAutoWait / SecsPerDay);
+      { FAutoWait is documented in milliseconds; TDateTime is measured in days. }
+      deadline := Now + (FAutoWait / (SecsPerDay * 1000.0));
       while Now < deadline do
         begin
           Application.ProcessMessages;

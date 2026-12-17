@@ -32,7 +32,7 @@ uses
   System.SysUtils, PM.Core, PM.Parsing, PM.PascalStrings, PM.UPascalStrings;
 
 var
-  { Z.Parsing's cross-compiler string alias: TPascalString under Delphi. }
+  { PM.Parsing's cross-compiler string alias: TPascalString under Delphi. }
   s: TP_String;
   p: TTextParsing;
 begin

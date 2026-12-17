@@ -23,13 +23,13 @@ SOFTWARE.
 *)
 program pack_zlib;
 
-{ Demo 04 - one demo that really links the Z library.
+{ Demo 04 - one demo that really links the PM runtime library.
 
-  pmmake itself is written on Z.Core/Z.Parsing, so the pack must prove that a
-  generated project can reach the same units: unitpath points at the zlib root
-  macro (see common.script) and TTextParsing tokenizes a tiny Pascal statement.
-  A wrong search path fails here at compile time instead of later in a big
-  project.
+  pmmake itself is written on PM.Core/PM.Parsing, so the pack must prove that a
+  generated project can reach the same units: unitpath points at the runtime
+  library root macro (see common.script) and TTextParsing tokenizes a tiny
+  Pascal statement.  A wrong search path fails here at compile time instead of
+  later in a big project.
 
   Note: a macro placeholder must never be spelled inside a brace comment - its
   closing brace would end the comment there.  That is what broke this file on
@@ -38,7 +38,7 @@ program pack_zlib;
 {$mode delphi}{$H+}
 
 uses
-  { POSIX links no thread driver into the RTL implicitly; Z.Core spawns
+  { POSIX links no thread driver into the RTL implicitly; PM.Core spawns
     threads, so cthreads must be the first unit or the program dies with
     runtime error 232 before main even starts.  Windows needs nothing. }
   {$IFDEF UNIX}cthreads,{$ENDIF}

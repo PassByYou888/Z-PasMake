@@ -218,16 +218,16 @@ include 'common.script';        // pull in shared settings
 
 ### 5.3 Built-in variable `${zlib}`
 
-When parsing a script, pmmake detects the Z library root (the directory that holds `Z.Define.inc`):
+When parsing a script, pmmake detects the runtime library root (the directory that holds `PM.Define.inc`, while still accepting the legacy `Z.Define.inc` layout):
 
 1. Start at the script's directory.
-2. For each ancestor directory `d`: if `<d>\src\Z.Define.inc` exists, use `<d>\src`; otherwise if `<d>\Z.Define.inc` exists, use `d`.
+2. For each ancestor directory `d`: if `<d>\src\PM.Define.inc` exists, use `<d>\src`; otherwise if `<d>\PM.Define.inc` exists, use `d`; then check `<d>\src\Z.Define.inc` / `<d>\Z.Define.inc` for compatibility.
 3. Walk up until the volume root.
 
 So `unitpath = '${zlib}';` works in both layouts:
 
-- Authoring tree: `D:\CoreLibrary\pascal_make_tool\examples\...` walks up to `D:\CoreLibrary\Z.Define.inc` → `D:\CoreLibrary`.
-- Published repository: `<repo>\examples\...` walks up to `<repo>\src\Z.Define.inc` → `<repo>\src`.
+- Published repository: `<repo>\examples\...` walks up to `<repo>\src\PM.Define.inc` → `<repo>\src`.
+- Authoring tree: `D:\CoreLibrary\pascal_make_tool\examples\...` walks up to `D:\CoreLibrary\Z.Define.inc` → `D:\CoreLibrary` (legacy layout compatible).
 
 Override explicitly when the library lives elsewhere: `set zlib = '..\third_party\zlib';`.
 
@@ -387,7 +387,7 @@ examples\pack\bin\delphi\pack_vcl.exe --auto --log=..\shots\vcl.log --shot=..\sh
 2. **Write scripts**: one `.script` per product or directory; put shared settings in `common.script` and pull it in with `include`.
 3. **Separate output folders**: FPC → `bin\`, Delphi → `bin\delphi\`; one intermediate folder per project.
 4. **Delphi search path**: keep `emitpaths = auto` if you rely on the IDE global library path; set `emitpaths = on` for clean machines and CI so the `.dproj` is self-contained with relative `unitpath`.
-5. **Link the Z library**: `unitpath = '${zlib}';` lets pmmake locate it automatically; if it does not live in an ancestor of the script, set `set zlib = '...'`.
+5. **Link the runtime library**: `unitpath = '${zlib}';` lets pmmake locate the bundled PM runtime library automatically; if it does not live in an ancestor of the script, set `set zlib = '...'`.
 6. **Generate only**: wire `pmmake xxx.script` into your pre-build step; generate and compile with `--build --mode=Release`.
 7. **CI / unattended**: run `--doctor` first, then `pmmake script --build --mode=Release --quiet` and check the exit code.
 8. **Do not hand-edit generated files**: the corrector keeps hand edits, but a rerun refreshes compiler options and tool paths.

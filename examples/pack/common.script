@@ -6,9 +6,10 @@
 //   ..            = examples
 //   ..\..         = tool root
 //
-// ${zlib} is a built-in variable: pmmake locates the Z library (the folder
-// holding Z.Define.inc) automatically, so the pack works both in the authoring
-// tree and in the published repository without editing a path.
+// ${zlib} is a built-in variable: pmmake locates the PM runtime library (the
+// folder holding PM.Define.inc, or legacy Z.Define.inc) automatically, so the
+// pack works both in the published repository and in the authoring tree
+// without editing a path.
 // Output stays inside the pack (bin\ and bin\delphi\) so a checkout never
 // scatters executables into the parent folder.
 // ---------------------------------------------------------------------------

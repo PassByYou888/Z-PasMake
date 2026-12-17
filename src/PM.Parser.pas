@@ -263,15 +263,16 @@ begin
     ExpandMaskLevel('', m, Result);
 end;
 
-{ Auto-detects the root directory of the Z runtime library for the built-in
-  zlib script variable.  A script must work in two layouts without edits:
-  the author's library tree (Z.Define.inc sits beside pascal_make_tool in an
-  ancestor directory) and the published repository (the library is vendored
-  into <root>\src).  Starting at the script directory and walking up, the
-  first ancestor holding either <dir>\src\Z.Define.inc or <dir>\Z.Define.inc
-  wins.  The value is absolute, so scripts no longer hard-code a relative
-  depth that differs per example.  A script may still override it with an
-  explicit "set zlib = ...". }
+{ Auto-detects the root directory of the bundled PM runtime library for the
+  built-in zlib script variable.  A script must work in two layouts without
+  edits: the author's library tree (Z.Define.inc sits beside pascal_make_tool
+  in an ancestor directory) and the published repository (PM.Define.inc is
+  vendored into <root>\src after the PM.* rename).  Starting at the script
+  directory and walking up, the first ancestor holding either
+  <dir>\src\PM.Define.inc, <dir>\PM.Define.inc, <dir>\src\Z.Define.inc or
+  <dir>\Z.Define.inc wins.  The value is absolute, so scripts no longer
+  hard-code a relative depth that differs per example.  A script may still
+  override it with an explicit "set zlib = ...". }
 function DetectZLibRoot(const startDir: TPMStr): TPMStr;
 var
   d, parent: TPMStr;
@@ -285,6 +286,10 @@ begin
   guard := 0;
   while (d <> '') and (guard < 64) do
     begin
+      if SysUtils.FileExists(PCombine(d, 'src\PM.Define.inc')) then
+        exit(PCombine(d, 'src'));
+      if SysUtils.FileExists(PCombine(d, 'PM.Define.inc')) then
+        exit(d);
       if SysUtils.FileExists(PCombine(d, 'src\Z.Define.inc')) then
         exit(PCombine(d, 'src'));
       if SysUtils.FileExists(PCombine(d, 'Z.Define.inc')) then

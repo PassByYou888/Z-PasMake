@@ -35,7 +35,7 @@ uses
   hello_util;
 
 var
-  { TP_String is Z.Parsing's cross-compiler alias: TUPascalString under FPC,
+  { TP_String is PM.Parsing's cross-compiler alias: TUPascalString under FPC,
     TPascalString under Delphi.  Naming TUPascalString directly here made the
     Delphi build fail with E2250: no TTextParsing.Create overload accepts it. }
   s: TP_String;

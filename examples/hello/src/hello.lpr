@@ -24,7 +24,7 @@ SOFTWARE.
 program hello;
 
 { Lazarus side of the example: same logic as hello.dpr, same unit set.
-  TP_String comes from Z.Parsing (TUPascalString under FPC, TPascalString
+  TP_String comes from PM.Parsing (TUPascalString under FPC, TPascalString
   under Delphi) and is exactly what TTextParsing.Create expects. }
 
 {$IFDEF FPC}
@@ -32,7 +32,7 @@ program hello;
 {$ENDIF}
 
 uses
-  { POSIX links no thread driver into the RTL implicitly and Z.Core spins up
+  { POSIX links no thread driver into the RTL implicitly and PM.Core spins up
     threads, so cthreads must come first or the program dies with runtime error
     232 before main.  Windows is unaffected by the conditional. }
   {$IFDEF UNIX}cthreads,{$ENDIF}

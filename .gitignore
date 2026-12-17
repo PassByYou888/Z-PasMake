@@ -23,7 +23,7 @@ backup/
 Thumbs.db
 .DS_Store
 
-# The two COFF objects that Z.MD5.pas links on Windows are source assets, not
+# The two COFF objects that PM.MD5.pas links on Windows are source assets, not
 # build output.
 !src/Z.MD5_32.obj
 !src/Z.MD5_64.obj

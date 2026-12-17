@@ -48,9 +48,9 @@ type
     patterns.
 
     @note Requires the "Intermediate_Instance_Tool" compiler define to be
-          enabled in Z.Define.inc for full functionality.
+          enabled in PM.Define.inc for full functionality.
 
-    The tool hooks into the Z.Core instance counting system (Inc_Instance_Num
+    The tool hooks into the PM.Core instance counting system (Inc_Instance_Num
     and Dec_Instance_Num) and maintains a database of instance counts keyed
     by class name or unit name. This enables:
       - Detection of memory leaks (instances not properly freed)

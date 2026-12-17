@@ -10,14 +10,14 @@
 
 同一份脚本既可以驱动单个程序，也可以驱动一批共享默认配置的程序，还可以递归扫描并接管整棵源码树。写进生成工程文件的每一条路径都是**相对于该工程文件自身**的相对路径；仓库是自包含的，可以整体复制到其他目录或机器而不需要修改。
 
-工具本身使用 Object Pascal 编写，同时支持 FPC 3.2.2（Lazarus 4.x）和 Delphi（已用 Delphi 37.0 实测）编译，并链接随仓库一起分发的 `src\` 中的 Z 库。
+工具本身使用 Object Pascal 编写，同时支持 FPC 3.2.2（Lazarus 4.x）和 Delphi（已用 Delphi 37.0 实测）编译，并链接随仓库一起分发的 `src\` 中的 PM 基础库。
 
 ## 仓库结构
 
 ```
 cli\                      pmmake 命令行前端（.lpr / .dpr / .dproj / .lpi）
 gui\                      pmmake 图形前端（LCL：PM.UI.Main.lfm + .pas、.lpi）
-src\                      工具自身单元 PM.*.pas，以及随仓库分发的 Z 库单元
+src\                      工具自身单元与随仓库分发的 PM 基础库单元（PM.*.pas / PM.Define.inc）
 examples\hello\           一个控制台程序，生成两份工程文件（.lpi 和 .dproj）
 examples\lclapp\          Lazarus LCL 窗口，.lfm + .pas
 examples\vclapp\          Delphi VCL 窗口外加一个控制台工具
@@ -31,7 +31,7 @@ llm.txt                   面向 LLM 的精简入口文档
 LICENSE                   MIT
 ```
 
-`src\` 中的 Z 库单元属于本仓库的一部分；任何工程文件或脚本都不引用仓库之外的路径。
+`src\` 中的 PM 基础库单元属于本仓库的一部分；任何工程文件或脚本都不引用仓库之外的路径。
 
 ## 环境要求
 
@@ -186,7 +186,7 @@ include 'common.script';        // 引入共享设置（路径相对于包含者
 
 defaults begin                  // 被下面每个工程继承
   kind      = console;
-  unitpath  = '${zlib}';        // 内置变量：包含 Z.Define.inc 的目录
+  unitpath  = '${zlib}';        // 内置变量：包含 PM.Define.inc 的目录
   output    = '${out}';
   optimize  = 2;
   debuginfo = on;
@@ -212,7 +212,7 @@ end
 
 | 变量 | 取值 |
 |---|---|
-| `${zlib}` | Z 库根目录的绝对路径。解析脚本时从脚本所在目录逐级向上，对每个祖先目录 `d` 依次检查：若 `<d>\src\Z.Define.inc` 存在则取 `<d>\src`；否则若 `<d>\Z.Define.inc` 存在则取 `d`。它让同一份脚本既能在作者工作树（库位于工具旁边的上级目录），也能在发布仓库（库随仓库放在 `src\`）中直接运行，无需改路径。脚本仍可用显式的 `set zlib = '...';` 覆盖它。 |
+| `${zlib}` | 基础库根目录的绝对路径。解析脚本时从脚本所在目录逐级向上，对每个祖先目录 `d` 依次检查：若 `<d>\src\PM.Define.inc` 存在则取 `<d>\src`；否则若 `<d>\PM.Define.inc` 存在则取 `d`；同时兼容旧布局 `<d>\src\Z.Define.inc` / `<d>\Z.Define.inc`。它让同一份脚本既能在发布仓库（库随仓库放在 `src\`），也能在作者工作树（库位于工具旁边的上级目录）中直接运行，无需改路径。脚本仍可用显式的 `set zlib = '...';` 覆盖它。 |
 
 变量以 `${name}` 形式用在任何接受取值的位置。未知变量会原样保留在文本中并由生成器报告，而不是悄悄替换为空串。
 
@@ -270,10 +270,10 @@ set PM=%PMMAKE_OUT%\bin\pmmake.exe
 %PM% examples\autogen_pack\autogen.script --build --mode=Release
 ```
 
-- `examples\hello` —— 最小控制台程序，分别由 FPC（`bin\hello.exe`）和 Delphi（`bin\delphi\hello.exe`）构建，真实链接 Z 库单元。
+- `examples\hello` —— 最小控制台程序，分别由 FPC（`bin\hello.exe`）和 Delphi（`bin\delphi\hello.exe`）构建，真实链接 PM 基础库单元。
 - `examples\lclapp` —— LCL 窗体（`.lfm` + `.pas`），带自检按钮。
 - `examples\vclapp` —— VCL 窗体（`.dfm` + `.pas`）外加一个控制台工具，按适用情况覆盖 Delphi 与 FPC。
-- `examples\pack` —— 一份脚本构建七个程序（控制台、目录扫描、Z 库、LCL、VCL），每个程序正常时输出 `RESULT: PASS`。
+- `examples\pack` —— 一份脚本构建七个程序（控制台、目录扫描、基础库、LCL、VCL），每个程序正常时输出 `RESULT: PASS`。
 - `examples\autogen_pack` —— 14 个只有源码的工程，由单个 `discover` 块生成。签入的源码树里没有 `.lpi` / `.dproj`，脚本按需创建。
 
 控制台示例自带校验（成功输出 `RESULT: PASS`，失败退出码 1）；GUI 示例接受 `--auto`，可无人值守完成点击并自检。

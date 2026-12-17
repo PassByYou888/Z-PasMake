@@ -11,10 +11,11 @@
 //   pmmake_gui     gui\pmmake_gui.lpi    Lazarus / LCL window build
 //
 // The tool's own PM.* units always live in src\ next to this script.
-// ${zlib} is the built-in Z library variable: pmmake detects the directory
-// that holds Z.Define.inc automatically.  In the published repository that is
-// src\ as well (the duplicate path is collapsed), in the authoring tree it is
-// the parent library directory, so the same script serves both layouts.
+// ${zlib} is the built-in runtime library variable: pmmake detects the directory
+// that holds PM.Define.inc (or legacy Z.Define.inc) automatically.  In the
+// published repository that is src\ as well (the duplicate path is collapsed),
+// in the authoring tree it is the parent library directory, so the same script
+// serves both layouts.
 //
 // Every path is relative to this script file.  intdir is written verbatim into
 // the project file and is therefore relative to cli\ / gui\ where the project
