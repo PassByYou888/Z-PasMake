@@ -1,0 +1,26 @@
+// ---------------------------------------------------------------------------
+// Example 2 - a Lazarus LCL application (.lpi only).
+//
+// The .lpr builds a real window, so this example proves that RequiredPackages
+// (LCL), the <HasResources>/<ResourceBaseClass> unit flags and the .lfm wiring
+// are all emitted correctly.
+// ---------------------------------------------------------------------------
+
+// ${zlib} is provided by pmmake itself (auto-detected Z library root), so the
+// script carries no hard-coded path to the library.
+set out  = '..\bin';
+
+defaults begin
+  kind      = lcl;
+  apptype   = gui;
+  unitpath  = '${zlib}';
+  output    = '${out}';
+  intdir    = '..\build\lclapp';
+  optimize  = 2;
+  debuginfo = on;
+end
+
+project LclApp begin
+  source = '..\src\lclapp.lpr';
+  unit   = '..\src\PM.Example.Main.pas';
+end

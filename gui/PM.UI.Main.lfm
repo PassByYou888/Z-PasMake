@@ -1,0 +1,184 @@
+object frmMain: TfrmMain
+  Left = 0
+  Top = 0
+  Caption = 'pascal_make - Delphi .dproj / Lazarus .lpi generator'
+  ClientHeight = 512
+  ClientWidth = 832
+  Color = clBtnFace
+  Constraints.MinHeight = 400
+  Constraints.MinWidth = 700
+  Font.Height = -16
+  PixelsPerInch = 96
+  Font.Name = 'Segoe UI'
+  Position = poScreenCenter
+  OnCreate = FormCreate
+  OnShow = FormShow
+  object lblScript: TLabel
+    Left = 14
+    Top = 21
+    Width = 66
+    Height = 21
+    Anchors = [akLeft, akTop]
+    Caption = 'Script file'
+  end
+  object lblStatus: TLabel
+    Left = 14
+    Top = 482
+    Width = 36
+    Height = 21
+    Anchors = [akLeft, akBottom]
+    Caption = 'ready'
+  end
+  object lblMode: TLabel
+    Left = 100
+    Top = 62
+    Width = 44
+    Height = 21
+    Anchors = [akLeft, akTop]
+    Caption = 'Mode'
+  end
+  object edScript: TEdit
+    Left = 100
+    Top = 18
+    Width = 556
+    Height = 29
+    Anchors = [akLeft, akTop, akRight]
+    TabOrder = 0
+  end
+  object cboMode: TComboBox
+    Left = 152
+    Top = 57
+    Width = 150
+    Height = 29
+    Anchors = [akLeft, akTop]
+    Style = csDropDownList
+    ItemIndex = 0
+    TabOrder = 8
+    Items.Strings = (
+      '(project default)'
+      'Debug'
+      'Release')
+    Text = '(project default)'
+  end
+  object btnBrowse: TButton
+    Left = 664
+    Top = 17
+    Width = 72
+    Height = 32
+    Anchors = [akTop, akRight]
+    Caption = 'Browse'
+    TabOrder = 1
+    OnClick = btnBrowseClick
+  end
+  object btnGenerate: TButton
+    Left = 744
+    Top = 17
+    Width = 74
+    Height = 32
+    Anchors = [akTop, akRight]
+    Caption = 'Generate'
+    TabOrder = 2
+    OnClick = btnGenerateClick
+  end
+  object btnPreview: TButton
+    Left = 744
+    Top = 57
+    Width = 74
+    Height = 30
+    Anchors = [akTop, akRight]
+    Caption = 'Preview'
+    TabOrder = 3
+    OnClick = btnPreviewClick
+  end
+  object btnCheckTools: TButton
+    Left = 596
+    Top = 57
+    Width = 140
+    Height = 30
+    Anchors = [akTop, akRight]
+    Caption = 'Check tools'
+    TabOrder = 7
+    OnClick = btnCheckToolsClick
+  end
+  object chkDryRun: TCheckBox
+    Left = 100
+    Top = 92
+    Width = 180
+    Height = 24
+    Anchors = [akLeft, akTop]
+    AutoSize = False
+    Caption = 'Dry run (write nothing)'
+    TabOrder = 4
+  end
+  object chkVerbose: TCheckBox
+    Left = 296
+    Top = 92
+    Width = 120
+    Height = 24
+    Anchors = [akLeft, akTop]
+    AutoSize = False
+    Caption = 'Verbose log'
+    TabOrder = 5
+  end
+  object chkBuild: TCheckBox
+    Left = 432
+    Top = 92
+    Width = 130
+    Height = 24
+    Anchors = [akLeft, akTop]
+    AutoSize = False
+    Caption = 'Build after write'
+    TabOrder = 9
+  end
+  object btnCopy: TButton
+    Left = 600
+    Top = 90
+    Width = 100
+    Height = 28
+    Anchors = [akTop, akRight]
+    Caption = 'Copy report'
+    TabOrder = 10
+    OnClick = btnCopyClick
+  end
+  object btnSave: TButton
+    Left = 708
+    Top = 90
+    Width = 110
+    Height = 28
+    Anchors = [akTop, akRight]
+    Caption = 'Save report'
+    TabOrder = 11
+    OnClick = btnSaveClick
+  end
+  object memoLog: TMemo
+    Left = 14
+    Top = 126
+    Width = 804
+    Height = 344
+    Anchors = [akLeft, akTop, akRight, akBottom]
+    Font.Height = -16
+    Font.Name = 'Consolas'
+    ParentFont = False
+    ReadOnly = True
+    ScrollBars = ssBoth
+    TabOrder = 6
+    WordWrap = False
+  end
+  object dlgOpen: TOpenDialog
+    Left = 32
+    Top = 336
+  end
+  object dlgSave: TSaveDialog
+    DefaultExt = 'txt'
+    Filter = 'Text file (*.txt)|*.txt|All files (*.*)|*.*'
+    Left = 64
+    Top = 336
+  end
+  object tmrAuto: TTimer
+    Enabled = False
+    Interval = 400
+    OnTimer = tmrAutoTimer
+    Left = 96
+    Top = 336
+  end
+end

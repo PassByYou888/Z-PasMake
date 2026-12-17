@@ -1,0 +1,56 @@
+// ---------------------------------------------------------------------------
+// Example 3 - a Delphi VCL application (.dproj only) plus a batch statement.
+//
+// The batch at the bottom shows the point of the tool: one script, several
+// project files, all generated from the same defaults.
+//
+// Lazarus and Delphi never share an output folder: the same source compiled
+// twice would produce two binaries with the same name, each overwriting the
+// other.  FPC output goes to bin\, Delphi output to bin\delphi\.
+// ---------------------------------------------------------------------------
+
+// ${zlib} is provided by pmmake itself (auto-detected Z library root), so the
+// script carries no hard-coded path to the library.
+set out  = '..\bin';
+
+defaults begin
+  unitpath    = '${zlib}';
+  optimize    = 2;
+  debuginfo   = on;
+  modes       = Debug, Release;
+  defaultmode = Release;
+  // The Delphi projects need the relative unit path inside the .dproj: msbuild
+  // is invoked without a global library path.
+  emitpaths   = on;
+end
+
+project VclApp begin
+  kind      = vcl;
+  apptype   = gui;
+  source    = '..\src\vclapp.dpr';
+  unit      = '..\src\PM.Example.Vcl.pas';
+  output    = '${out}\delphi';
+  intdir    = '..\build\vclapp';
+  platforms = win64;
+end
+
+// A second console tool built from the same defaults: only the source differs.
+// It ships both an .lpr and a .dpr, so it is listed as two projects to keep the
+// two compilers' executables apart.
+project VclToolFpc begin
+  kind      = console;
+  apptype   = console;
+  source    = '..\src\vcltool.lpr';
+  output    = '${out}';
+  intdir    = '..\build\vcltool';
+  platforms = win64;
+end
+
+project VclToolDelphi begin
+  kind      = console;
+  apptype   = console;
+  source    = '..\src\vcltool.dpr';
+  output    = '${out}\delphi';
+  intdir    = '..\build\vcltool_delphi';
+  platforms = win64;
+end

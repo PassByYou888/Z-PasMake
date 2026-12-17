@@ -1,0 +1,87 @@
+// ---------------------------------------------------------------------------
+// Demo pack - one script, seven projects, both compilers.
+//
+//   pmmake pack.script --build --mode=Release
+//
+// writes 5 .lpi (Lazarus) + 2 .dproj (Delphi) and then builds every one of them
+// with lazbuild / msbuild.  The programs are real: each prints "RESULT: PASS"
+// when it works, so the batch is verifiable without a human watching.
+//
+// Paths are resolved against THIS folder (examples\pack), so they start with
+// the demo name, not with "..".
+//
+// The two hello projects are deliberately split: an .lpi and a .dproj built
+// from the same folder would both write pack_hello.exe, and the second build
+// would overwrite the first.  Separate output folders keep both binaries.
+// ---------------------------------------------------------------------------
+
+include 'common.script';
+
+defaults begin
+  kind        = console;
+  apptype     = console;
+  output      = '${out}';
+  optimize    = 2;
+  debuginfo   = on;
+  modes       = Debug, Release;
+  defaultmode = Release;
+  // The Delphi projects in this pack link the Z library; msbuild is run without
+  // a global Delphi library path, so the relative unit path belongs in the
+  // .dproj.  Lazarus projects get their search path unconditionally.
+  emitpaths   = on;
+end
+
+// --- 01a: smallest program, FPC -------------------------------------------------
+project HelloFpc begin
+  source = '01_hello\src\pack_hello.lpr';
+  intdir = 'build\1a_hello_fpc';
+end
+
+// --- 01b: the same program, Delphi ---------------------------------------------
+project HelloDelphi begin
+  source    = '01_hello\src\pack_hello.dpr';
+  output    = '${out}\delphi';
+  intdir    = 'build\1b_hello_delphi';
+  platforms = win64;
+end
+
+// --- 02: a console tool with switches -------------------------------------------
+project Args begin
+  source = '02_args\src\pack_args.lpr';
+  intdir = 'build\2_args';
+end
+
+// --- 03: three units in three folders, no path written by hand -------------------
+project ScanLib begin
+  source    = '03_scanlib\src\pack_scan.lpr';
+  scan      = on;
+  scandepth = 6;
+  intdir    = 'build\3_scanlib';
+end
+
+// --- 04: links the Z library itself ---------------------------------------------
+project ZLib begin
+  source   = '04_zlib\src\pack_zlib.lpr';
+  unitpath = '${zlib}';
+  intdir   = 'build\4_zlib';
+end
+
+// --- 05: LCL window, .lfm + .pas, self-testing ----------------------------------
+project LclWindow begin
+  kind    = lcl;
+  apptype = gui;
+  source  = '05_lcl\src\pack_lcl.lpr';
+  unit    = '05_lcl\src\Pack.Lcl.Main.pas';
+  intdir  = 'build\5_lcl';
+end
+
+// --- 06: VCL window, .dfm + .pas, self-testing ----------------------------------
+project VclWindow begin
+  kind      = vcl;
+  apptype   = gui;
+  source    = '06_vcl\src\pack_vcl.dpr';
+  unit      = '06_vcl\src\Pack.Vcl.Main.pas';
+  output    = '${out}\delphi';
+  intdir    = 'build\6_vcl';
+  platforms = win64;
+end

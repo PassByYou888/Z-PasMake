@@ -1,0 +1,40 @@
+object frmPackLcl: TfrmPackLcl
+  Left = 320
+  Top = 220
+  Width = 470
+  Height = 260
+  Caption = 'pascal_make demo 05 - LCL'
+  ClientHeight = 260
+  ClientWidth = 470
+  Color = clBtnFace
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -16
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  OnCreate = FormCreate
+  Position = poScreenCenter
+  object lblInfo: TLabel
+    Left = 20
+    Top = 24
+    Width = 400
+    Height = 23
+    Caption = 'press the button, or start the exe with --auto'
+  end
+  object btnPing: TButton
+    Left = 20
+    Top = 64
+    Width = 150
+    Height = 38
+    Caption = 'Ping'
+    TabOrder = 0
+    OnClick = btnPingClick
+  end
+  object tmrAuto: TTimer
+    Enabled = False
+    Interval = 350
+    OnTimer = tmrAutoTimer
+    Left = 20
+    Top = 130
+  end
+end

@@ -1,0 +1,16 @@
+// ---------------------------------------------------------------------------
+// Demo pack - shared settings, included by pack.script.
+//
+// Both scripts live in examples\pack\, so every relative path below is written
+// from that folder:
+//   ..            = examples
+//   ..\..         = tool root
+//
+// ${zlib} is a built-in variable: pmmake locates the Z library (the folder
+// holding Z.Define.inc) automatically, so the pack works both in the authoring
+// tree and in the published repository without editing a path.
+// Output stays inside the pack (bin\ and bin\delphi\) so a checkout never
+// scatters executables into the parent folder.
+// ---------------------------------------------------------------------------
+
+set out  = 'bin';

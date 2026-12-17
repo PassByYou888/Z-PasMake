@@ -1,0 +1,77 @@
+# ===========================================================================
+# pmmake auto-discovery demo pack (autogen_pack)
+#
+# Every project folder here contains source only - .lpr / .dpr / .pas / .lfm /
+# .dfm - and no .lpi or .dproj at all.  Running this script lets the discover
+# block walk projects\, generate the matching .lpi / .dproj for every main
+# source it finds, and then compile them.
+#
+# Generate and build in one command (run from the repository root; after
+# "make.cmd all" the tool sits in %PMMAKE_OUT%\bin, default C:\Temp\Z-PasMake):
+#   %PMMAKE_OUT%\bin\pmmake.exe examples\autogen_pack\autogen.script --build --mode=Release
+#
+# Only show what would be generated, without writing anything:
+#   %PMMAKE_OUT%\bin\pmmake.exe examples\autogen_pack\autogen.script --dry-run
+#
+# The script language accepts four comment styles (all are ignored by the
+# parser and never copied into a generated project file):
+#   #       CMake style line comment (used mostly below)
+#   //      Pascal style line comment
+#   (* *)   star block comment
+#   { }     brace block comment (must not contain a closing brace)
+# A '#' inside a quoted string is an ordinary character.
+# ===========================================================================
+
+# ---------------------------------------------------------------------------
+# Global defaults: every project found by discover inherits these.
+# ---------------------------------------------------------------------------
+defaults begin
+  # Console is the fallback; the discover block below switches kind to auto so
+  # projects with an .lfm become LCL and projects with a .dfm become VCL.
+  kind        = console;
+
+  # All executables go to examples\autogen_pack\bin\ (resolved against this
+  # script's folder, not against each project folder).
+  output      = 'bin';
+
+  # Release configuration: optimization level 2, debug information on.
+  optimize    = 2;
+  debuginfo   = on;
+
+  # Generate both Debug and Release build configurations, Release by default.
+  modes       = Debug, Release;
+  defaultmode = Release;
+
+  // Recursive scan: every discovered project scans its own source folder and
+  // adds every sub-folder that contains source files to the unit search path.
+  // Demos 03, 06, 09 and 10 rely on this for their nested units.
+  scan        = on;
+  scandepth   = 8;
+
+  (* Write the scanned search paths into the Delphi .dproj as
+     DCC_UnitSearchPath, so msbuild compiles without an IDE library path. *)
+  emitpaths   = on;
+end
+
+# ---------------------------------------------------------------------------
+# discover: walk a folder, generate or correct project files
+#
+#   discover 'projects'   recurse into the projects sub-folder
+#   depth    = 6          up to six levels deep (main sources sit within two)
+#   kinds    = both       .lpr -> .lpi and .dpr -> .dproj
+#   missing  = generate   create the project file when there is none (all
+#                         projects in this demo start without one)
+#   existing = correct    when a project file exists, replace only the parts
+#                         the script owns and keep icons / version info etc.
+#   kind     = auto       .lpr beside an .lfm -> lcl; .dpr beside a .dfm ->
+#                         vcl; everything else -> console
+# ---------------------------------------------------------------------------
+{ This discover block is the heart of the demo: it finds the main sources,
+  generates the missing .lpi / .dproj and fills in the configuration. }
+discover 'projects' begin
+  depth    = 6;
+  kinds    = both;
+  missing  = generate;
+  existing = correct;
+  kind     = auto;
+end

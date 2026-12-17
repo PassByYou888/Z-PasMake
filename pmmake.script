@@ -1,0 +1,69 @@
+// ---------------------------------------------------------------------------
+// Z-PasMake - project files for the tool itself.
+//
+//   pmmake.exe pmmake.script --build --mode=Release
+//
+// writes the three project files that ship with the repository and then
+// builds them:
+//
+//   pmmake_fpc     cli\pmmake.lpi        Lazarus / FPC console build
+//   pmmake_delphi  cli\pmmake.dproj      Delphi console build
+//   pmmake_gui     gui\pmmake_gui.lpi    Lazarus / LCL window build
+//
+// The tool's own PM.* units always live in src\ next to this script.
+// ${zlib} is the built-in Z library variable: pmmake detects the directory
+// that holds Z.Define.inc automatically.  In the published repository that is
+// src\ as well (the duplicate path is collapsed), in the authoring tree it is
+// the parent library directory, so the same script serves both layouts.
+//
+// Every path is relative to this script file.  intdir is written verbatim into
+// the project file and is therefore relative to cli\ / gui\ where the project
+// file sits; output is resolved from here and re-based by the generator.
+// ---------------------------------------------------------------------------
+
+// --- console tool, Lazarus / FPC -------------------------------------------
+project pmmake_fpc begin
+  kind        = console;
+  apptype     = console;
+  source      = 'cli\pmmake.lpr';
+  unitpath    = 'src', '${zlib}';
+  optimize    = 2;
+  debuginfo   = on;
+  modes       = Debug, Release;
+  defaultmode = Release;
+  intdir      = '..\build\pmmake';
+  output      = 'bin';
+end
+
+// --- console tool, Delphi ---------------------------------------------------
+// emitpaths = on: the .dproj carries the relative unit paths so msbuild and the
+// IDE build without a preconfigured global library path.
+project pmmake_delphi begin
+  kind        = console;
+  apptype     = console;
+  source      = 'cli\pmmake.dpr';
+  unitpath    = 'src', '${zlib}';
+  emitpaths   = on;
+  optimize    = 2;
+  debuginfo   = on;
+  modes       = Debug, Release;
+  defaultmode = Release;
+  platforms   = win32, win64;
+  intdir      = '..\build\delphi_cli';
+  output      = 'bin\delphi';
+end
+
+// --- LCL window, Lazarus ----------------------------------------------------
+project pmmake_gui begin
+  kind        = lcl;
+  apptype     = gui;
+  source      = 'gui\pmmake_gui.lpr';
+  unit        = 'gui\PM.UI.Main.pas';
+  unitpath    = 'src', '${zlib}';
+  optimize    = 2;
+  debuginfo   = on;
+  modes       = Debug, Release;
+  defaultmode = Release;
+  intdir      = '..\build\pmmake_gui';
+  output      = 'bin';
+end
