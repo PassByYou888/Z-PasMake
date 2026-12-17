@@ -333,7 +333,7 @@ begin
   Result := Trim(fn) <> '';
   if not Result then
     begin
-      MessageDlg('Select a .script file first.', mtWarning, [mbOK], 0);
+      MessageDlg('Select a .pms file first.', mtWarning, [mbOK], 0);
       exit;
     end;
   if not FileExists(fn) then
@@ -345,7 +345,7 @@ end;
 
 procedure TfrmMain.btnBrowseClick(Sender: TObject);
 begin
-  dlgOpen.Filter := 'pascal_make script (*.script)|*.script|All files (*.*)|*.*';
+  dlgOpen.Filter := 'pascal_make script (*.pms)|*.pms|All files (*.*)|*.*';
   if edScript.Text <> '' then
     dlgOpen.InitialDir := ExtractFileDir(edScript.Text);
   if dlgOpen.Execute then
