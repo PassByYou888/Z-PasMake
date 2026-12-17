@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // Demo pack - one script, seven projects, both compilers.
 //
-//   pmmake pack.script --build --mode=Release
+//   pmmake pack.pms --build --mode=Release
 //
 // writes 5 .lpi (Lazarus) + 2 .dproj (Delphi) and then builds every one of them
 // with lazbuild / msbuild.  The programs are real: each prints "RESULT: PASS"
@@ -15,7 +15,7 @@
 // would overwrite the first.  Separate output folders keep both binaries.
 // ---------------------------------------------------------------------------
 
-include 'common.script';
+include 'common.pms';
 
 defaults begin
   kind        = console;
