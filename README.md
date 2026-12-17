@@ -3,7 +3,7 @@
 > 语言切换：[English README](README_en.md) ｜ [使用指南（中文）](USAGE.md) ｜ [Usage Guide (English)](USAGE_en.md) ｜ [LLM 入口](llm.txt)
 
 `pmmake` 是一个面向 Object Pascal 的小型工程文件生成器与构建驱动工具。
-它从一份纯文本 `.script` 脚本生成两大主流工具链所需的原生工程文件，并且可以直接调用编译器完成构建：
+它从一份纯文本 `.pms` 脚本生成两大主流工具链所需的原生工程文件，并且可以直接调用编译器完成构建：
 
 - **Lazarus / FPC** —— 在 `.lpr` 旁边生成 `.lpi`
 - **Delphi** —— 在 `.dpr` 旁边生成 `.dproj`（msbuild / dcc32 / dcc64）
@@ -23,7 +23,7 @@ examples\lclapp\          Lazarus LCL 窗口，.lfm + .pas
 examples\vclapp\          Delphi VCL 窗口外加一个控制台工具
 examples\pack\            一份脚本构建七个工程，覆盖两种编译器
 examples\autogen_pack\    14 个只有源码的工程，由 discover 块自动发现并生成工程文件
-pmmake.script             工具自身的工程文件生成脚本
+pmmake.pms             工具自身的工程文件生成脚本
 make.cmd                  Windows 构建驱动：CLI / GUI / Delphi / gen / doctor
 USAGE.md / USAGE_en.md    中文与英文使用指南
 README_en.md              英文版 README
@@ -49,7 +49,7 @@ make.cmd            rem 等同于 "make.cmd all"：用 lazbuild 构建 CLI 和 G
 make.cmd cli        rem cli\pmmake.lpi     -> %PMMAKE_OUT%\bin\pmmake.exe
 make.cmd gui        rem gui\pmmake_gui.lpi -> %PMMAKE_OUT%\bin\pmmake_gui.exe
 make.cmd delphi     rem cli\pmmake.dproj   -> %PMMAKE_OUT%\bin\delphi\pmmake.exe
-make.cmd gen        rem 用构建好的 pmmake.exe 重新生成 pmmake.script 里的工程文件
+make.cmd gen        rem 用构建好的 pmmake.exe 重新生成 pmmake.pms 里的工程文件
 make.cmd doctor     rem 输出本机工具链检查报告
 make.cmd clean      rem 删除 %PMMAKE_OUT%
 ```
@@ -83,7 +83,7 @@ call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
 msbuild cli\pmmake.dproj /t:Build /p:Config=Release /p:Platform=Win64
 ```
 
-`cli\pmmake.dproj` 带有 `DCC_UnitSearchPath = ..\src`，因为 `pmmake.script` 设置了 `emitpaths = on`，所以不需要全局 Delphi 库路径也能用 `msbuild` 编译。
+`cli\pmmake.dproj` 带有 `DCC_UnitSearchPath = ..\src`，因为 `pmmake.pms` 设置了 `emitpaths = on`，所以不需要全局 Delphi 库路径也能用 `msbuild` 编译。
 
 ### 重新生成随仓库分发的工程文件
 
@@ -94,7 +94,7 @@ make.cmd cli
 make.cmd gen
 ```
 
-`make.cmd gen` 运行 `pmmake.exe pmmake.script`，原地重写 `cli\pmmake.lpi`、`cli\pmmake.dproj` 和 `gui\pmmake_gui.lpi`。重复生成得到完全相同的文件（GUID 稳定、不含时间戳）。
+`make.cmd gen` 运行 `pmmake.exe pmmake.pms`，原地重写 `cli\pmmake.lpi`、`cli\pmmake.dproj` 和 `gui\pmmake_gui.lpi`。重复生成得到完全相同的文件（GUID 稳定、不含时间戳）。
 
 ## 命令行参考
 
@@ -132,8 +132,8 @@ pmmake --build-tree=<dir> [--jobs=N] [--mode=NAME] [--rebuild]
 典型运行方式：
 
 ```bat
-bin\pmmake.exe pmmake.script --verbose
-bin\pmmake.exe pmmake.script --build --mode=Release
+bin\pmmake.exe pmmake.pms --verbose
+bin\pmmake.exe pmmake.pms --build --mode=Release
 bin\pmmake.exe --doctor
 bin\pmmake.exe --build-tree=examples\pack --mode=Release --jobs=4 --log-dir=C:\Temp\Z-PasMake\logs
 ```
@@ -150,7 +150,7 @@ corrected=0 kept=0            (仅在执行了 discover 扫描后打印)
 
 窗口是真正的 LCL 窗体，设计于 `gui\PM.UI.Main.lfm`（每个子控件都设置了 `Anchors`，缩放窗口时布局会跟着重排）。
 
-- **Script file** / **Browse** —— 选择要处理的 `.script`
+- **Script file** / **Browse** —— 选择要处理的 `.pms`
 - **Mode** —— `(project default)`、`Debug`、`Release`
 - **Preview** —— 试运行：只解析并报告将写入什么，不落盘
 - **Generate** —— 写入工程文件；勾选 **Build after write** 后还会逐个编译
@@ -182,7 +182,7 @@ corrected=0 kept=0            (仅在执行了 discover 扫描后打印)
 (* block comment *)      { block comment - no closing brace inside }
 
 set out = '..\bin';             // 字符串变量，用 ${out} 引用
-include 'common.script';        // 引入共享设置（路径相对于包含者）
+include 'common.pms';        // 引入共享设置（路径相对于包含者）
 
 defaults begin                  // 被下面每个工程继承
   kind      = console;
@@ -263,11 +263,11 @@ end
 
 ```bat
 set PM=%PMMAKE_OUT%\bin\pmmake.exe
-%PM% examples\hello\script\hello.script --build --mode=Release
-%PM% examples\lclapp\script\lclapp.script --build --mode=Release
-%PM% examples\vclapp\script\vclapp.script --build --mode=Release
-%PM% examples\pack\pack.script --build --mode=Release
-%PM% examples\autogen_pack\autogen.script --build --mode=Release
+%PM% examples\hello\script\hello.pms --build --mode=Release
+%PM% examples\lclapp\script\lclapp.pms --build --mode=Release
+%PM% examples\vclapp\script\vclapp.pms --build --mode=Release
+%PM% examples\pack\pack.pms --build --mode=Release
+%PM% examples\autogen_pack\autogen.pms --build --mode=Release
 ```
 
 - `examples\hello` —— 最小控制台程序，分别由 FPC（`bin\hello.exe`）和 Delphi（`bin\delphi\hello.exe`）构建，真实链接 PM 基础库单元。
