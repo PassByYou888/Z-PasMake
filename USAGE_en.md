@@ -34,8 +34,8 @@ rem 2) Check the local toolchain
 %PM% --doctor
 
 rem 3) Try the smallest shipped example: preview, then generate + build
-%PM% examples\hello\script\hello.script --dry-run
-%PM% examples\hello\script\hello.script --build --mode=Release
+%PM% examples\hello\script\hello.pms --dry-run
+%PM% examples\hello\script\hello.pms --build --mode=Release
 
 rem 4) Run the two generated programs
 examples\hello\bin\hello.exe
@@ -112,7 +112,7 @@ make.cmd cli
 make.cmd gen
 ```
 
-`gen` runs `pmmake.exe pmmake.script`, refreshing `cli\pmmake.lpi`, `cli\pmmake.dproj` and `gui\pmmake_gui.lpi` in place. Repeated runs are byte-identical (GUIDs are derived from the project path, no timestamps).
+`gen` runs `pmmake.exe pmmake.pms`, refreshing `cli\pmmake.lpi`, `cli\pmmake.dproj` and `gui\pmmake_gui.lpi` in place. Repeated runs are byte-identical (GUIDs are derived from the project path, no timestamps).
 
 ---
 
@@ -149,10 +149,10 @@ myproj\
     main.dpr
     util.pas
   scripts\
-    build.script
+    build.pms
 ```
 
-`scripts\build.script`:
+`scripts\build.pms`:
 
 ```
 // Minimal script: one source tree, two generated project files
@@ -185,9 +185,9 @@ end
 Run from the `myproj` root:
 
 ```bat
-%PM% scripts\build.script --dry-run
-%PM% scripts\build.script
-%PM% scripts\build.script --build --mode=Release
+%PM% scripts\build.pms --dry-run
+%PM% scripts\build.pms
+%PM% scripts\build.pms --build --mode=Release
 ```
 
 - Output: `app\main.lpi` (beside `main.lpr`) and `app\main.dproj` (beside `main.dpr`).
@@ -209,7 +209,7 @@ Run from the `myproj` root:
 
 ```
 set out = '..\bin';             // string variable
-include 'common.script';        // pull in shared settings
+include 'common.pms';        // pull in shared settings
 ```
 
 - Referenced as `${name}`; an unknown variable is kept verbatim and reported, never silently replaced by an empty string.
@@ -277,7 +277,7 @@ end
 
 ## 6. Path semantics and output directories
 
-- **Relative paths in scripts** are always resolved against the directory of the `.script` file that contains them.
+- **Relative paths in scripts** are always resolved against the directory of the `.pms` file that contains them.
 - **In generated project files** every path is converted to be relative to the project file's own folder. A path that cannot be relativised produces a warning instead of a hard-coded drive path.
 - **`output`**: resolved against the script, then rebased relative to the project file when written.
 - **`intdir`**: written verbatim into the project file, i.e. relative to the `.lpi`/`.dproj` folder. Give each project its own intermediate directory so `.ppu` / `.dcu` files never mix.
@@ -305,7 +305,7 @@ pmmake --help
 Script plus tree build:
 
 ```bat
-%PM% examples\autogen_pack\autogen.script
+%PM% examples\autogen_pack\autogen.pms
 %PM% --build-tree=examples\autogen_pack --mode=Release --jobs=4
 ```
 
@@ -319,7 +319,7 @@ Script plus tree build:
 
 A real LCL form (`gui\PM.UI.Main.lfm` + `PM.UI.Main.pas`; every control has `Anchors` so resizing the window reflows the layout):
 
-1. Type a `.script` in **Script file** or pick it with **Browse**.
+1. Type a `.pms` in **Script file** or pick it with **Browse**.
 2. Choose the build mode in **Mode** (`(project default)` / `Debug` / `Release`).
 3. **Preview** is a dry run; **Generate** writes the project files.
 4. Tick **Build after write** to compile right after generating; **Dry run** and **Verbose log** control verbosity.
@@ -330,8 +330,8 @@ Unattended use (automated verification / screenshot self-test):
 
 ```bat
 pmmake_gui.exe --doctor --shot=C:\Temp\gui_doctor.bmp
-pmmake_gui.exe --preview --generate=examples\pack\pack.script --shot=C:\Temp\gui_gen.bmp
-pmmake_gui.exe --generate=examples\pack\pack.script --build --mode=Release --ignore-env
+pmmake_gui.exe --preview --generate=examples\pack\pack.pms --shot=C:\Temp\gui_gen.bmp
+pmmake_gui.exe --generate=examples\pack\pack.pms --build --mode=Release --ignore-env
 ```
 
 | Switch | Action |
@@ -354,11 +354,11 @@ Build first: `make.cmd all`, then `set PM=%PMMAKE_OUT%\bin\pmmake.exe`.
 
 | Example | Command | Generates | Expected |
 |---|---|---|---|
-| `examples\hello` | `%PM% examples\hello\script\hello.script --build --mode=Release` | 1 `.lpi` + 1 `.dproj` | 2 projects build; the two exes print `lazarus build ok...` / `delphi build ok...` |
-| `examples\lclapp` | `%PM% examples\lclapp\script\lclapp.script --build --mode=Release` | 1 `.lpi` | LCL window builds |
-| `examples\vclapp` | `%PM% examples\vclapp\script\vclapp.script --build --mode=Release` | 1 `.lpi` + 2 `.dproj` | VCL window and console tool build |
-| `examples\pack` | `%PM% examples\pack\pack.script --build --mode=Release` | 5 `.lpi` + 2 `.dproj` | 7 projects build; console programs print `RESULT: PASS` |
-| `examples\autogen_pack` | `%PM% examples\autogen_pack\autogen.script --build --mode=Release` | 8 `.lpi` + 6 `.dproj` | 14 source-only projects discovered, generated and built |
+| `examples\hello` | `%PM% examples\hello\script\hello.pms --build --mode=Release` | 1 `.lpi` + 1 `.dproj` | 2 projects build; the two exes print `lazarus build ok...` / `delphi build ok...` |
+| `examples\lclapp` | `%PM% examples\lclapp\script\lclapp.pms --build --mode=Release` | 1 `.lpi` | LCL window builds |
+| `examples\vclapp` | `%PM% examples\vclapp\script\vclapp.pms --build --mode=Release` | 1 `.lpi` + 2 `.dproj` | VCL window and console tool build |
+| `examples\pack` | `%PM% examples\pack\pack.pms --build --mode=Release` | 5 `.lpi` + 2 `.dproj` | 7 projects build; console programs print `RESULT: PASS` |
+| `examples\autogen_pack` | `%PM% examples\autogen_pack\autogen.pms --build --mode=Release` | 8 `.lpi` + 6 `.dproj` | 14 source-only projects discovered, generated and built |
 
 Console self-tests:
 
@@ -384,11 +384,11 @@ examples\pack\bin\delphi\pack_vcl.exe --auto --log=..\shots\vcl.log --shot=..\sh
 ## 10. Using pmmake in your own projects
 
 1. **Install the tool**: put `pmmake.exe` on `PATH` or in a fixed folder such as `C:\Temp\Z-PasMake\bin`.
-2. **Write scripts**: one `.script` per product or directory; put shared settings in `common.script` and pull it in with `include`.
+2. **Write scripts**: one `.pms` per product or directory; put shared settings in `common.pms` and pull it in with `include`.
 3. **Separate output folders**: FPC → `bin\`, Delphi → `bin\delphi\`; one intermediate folder per project.
 4. **Delphi search path**: keep `emitpaths = auto` if you rely on the IDE global library path; set `emitpaths = on` for clean machines and CI so the `.dproj` is self-contained with relative `unitpath`.
 5. **Link the runtime library**: `unitpath = '${zlib}';` lets pmmake locate the bundled PM runtime library automatically; if it does not live in an ancestor of the script, set `set zlib = '...'`.
-6. **Generate only**: wire `pmmake xxx.script` into your pre-build step; generate and compile with `--build --mode=Release`.
+6. **Generate only**: wire `pmmake xxx.pms` into your pre-build step; generate and compile with `--build --mode=Release`.
 7. **CI / unattended**: run `--doctor` first, then `pmmake script --build --mode=Release --quiet` and check the exit code.
 8. **Do not hand-edit generated files**: the corrector keeps hand edits, but a rerun refreshes compiler options and tool paths.
 
