@@ -38,7 +38,7 @@ program pack_zlib;
 {$mode delphi}{$H+}
 
 uses
-  { POSIX links no thread driver into the RTL implicitly; PM.Core spawns
+  { POSIX links no thread driver into the RTL implicitly; Z.Core spawns
     threads, so cthreads must be the first unit or the program dies with
     runtime error 232 before main even starts.  Windows needs nothing. }
   {$IFDEF UNIX}cthreads,{$ENDIF}
