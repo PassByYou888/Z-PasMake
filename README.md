@@ -1,6 +1,6 @@
 # Z-PasMake（pmmake）
 
-> 语言切换：[English README](README_en.md) ｜ [使用指南（中文）](USAGE.md) ｜ [Usage Guide (English)](USAGE_en.md) ｜ [LLM 入口](llm.txt)
+> 语言切换：[English README](README_en.md) ｜ [构建文档（中文）](BUILD.md) ｜ [Build Guide (English)](BUILD_en.md) ｜ [使用指南（中文）](USAGE.md) ｜ [Usage Guide (English)](USAGE_en.md) ｜ [LLM 入口](llm.txt)
 
 `pmmake` 是一个面向 Object Pascal 的小型工程文件生成器与构建驱动工具。
 它从一份纯文本 `.pms` 脚本生成两大主流工具链所需的原生工程文件，并且可以直接调用编译器完成构建：
@@ -24,7 +24,7 @@ examples\vclapp\          Delphi VCL 窗口外加一个控制台工具
 examples\pack\            一份脚本构建七个工程，覆盖两种编译器
 examples\autogen_pack\    14 个只有源码的工程，由 discover 块自动发现并生成工程文件
 pmmake.pms             工具自身的工程文件生成脚本
-make.cmd                  Windows 构建驱动：CLI / GUI / Delphi / gen / doctor
+BUILD.md / BUILD_en.md   中文与英文构建文档
 USAGE.md / USAGE_en.md    中文与英文使用指南
 README_en.md              英文版 README
 llm.txt                   面向 LLM 的精简入口文档
@@ -35,66 +35,28 @@ LICENSE                   MIT
 
 ## 环境要求
 
-- Windows（工具在 Windows 上构建和运行；PM.* 源码尽量避免 Windows 专属 API）
-- Lazarus 4.x + FPC 3.2.2，用于 `.lpi` 工程（实测版本：Lazarus 4.8 / FPC 3.2.2）
-- Delphi 37.0 + msbuild，用于 `.dproj` 工程（Delphi 10.3 及以上应当可用）
-- `make.cmd` 会在 `PATH` 或 `C:\lazarus` 中查找 `lazbuild.exe`，在 `PATH` 或 Visual Studio 2022 目录下查找 `MSBuild.exe`；Delphi Studio 默认目录为 `C:\Program Files (x86)\Embarcadero\Studio\37.0`。可以通过环境变量 `LAZBUILD`、`DELPHI_BDS`、`MSBUILD_EXE` 覆盖。
+- Windows 10/11 x64
+- Lazarus 4.x + FPC 3.2.2，用于 `.lpi` 工程（实测 Lazarus 4.8 / FPC 3.2.2）
+- Delphi 10.3+（实测 37.0）+ MSBuild，用于 `.dproj` 工程
+
+完整的环境下载地址、安装步骤、依赖说明与逐行命令见[构建文档](BUILD.md)。
 
 ## 构建
 
-### 使用 `make.cmd`（Windows）
+完整环境要求、官方下载地址、依赖与逐行操作见[构建文档](BUILD.md)。核心命令：
 
 ```bat
-make.cmd            rem 等同于 "make.cmd all"：用 lazbuild 构建 CLI 和 GUI
-make.cmd cli        rem cli\pmmake.lpi     -> %PMMAKE_OUT%\bin\pmmake.exe
-make.cmd gui        rem gui\pmmake_gui.lpi -> %PMMAKE_OUT%\bin\pmmake_gui.exe
-make.cmd delphi     rem cli\pmmake.dproj   -> %PMMAKE_OUT%\bin\delphi\pmmake.exe
-make.cmd gen        rem 用构建好的 pmmake.exe 重新生成 pmmake.pms 里的工程文件
-make.cmd doctor     rem 输出本机工具链检查报告
-make.cmd clean      rem 删除 %PMMAKE_OUT%
+cd /d D:\git\Z-PasMake
+if not exist C:\Temp\Z-PasMake\cli\units mkdir C:\Temp\Z-PasMake\cli\units
+if not exist C:\Temp\Z-PasMake\gui\units mkdir C:\Temp\Z-PasMake\gui\units
+if not exist C:\Temp\Z-PasMake\bin mkdir C:\Temp\Z-PasMake\bin
+C:\lazarus\lazbuild.exe cli\pmmake.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\cli\units --opt=-FEC:\Temp\Z-PasMake\bin
+C:\lazarus\lazbuild.exe gui\pmmake_gui.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\gui\units --opt=-FEC:\Temp\Z-PasMake\bin
+set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+"%PM%" pmmake.pms
 ```
 
-所有编译中间文件和可执行文件都输出到 `PMMAKE_OUT` 之下，默认是 `C:\Temp\Z-PasMake`，源码树保持干净。可以把 `PMMAKE_OUT` 指到别处：
-
-```bat
-set PMMAKE_OUT=D:\build\Z-PasMake
-make.cmd all
-```
-
-### 直接用 lazbuild
-
-`.lpi` 文件包含 `Release` 和 `Debug` 两种构建模式，输出目录均相对于 `.lpi` 自身：
-
-```bat
-lazbuild cli\pmmake.lpi --bm=Release
-lazbuild gui\pmmake_gui.lpi --bm=Release
-```
-
-不修改工程文件、仅重定向输出目录时，追加编译器参数即可（后面的 `-FU` / `-FE` 生效）：
-
-```bat
-lazbuild cli\pmmake.lpi --bm=Release --opt=-FU..\out\cli --opt=-FE..\out\bin
-```
-
-### 直接用 Delphi
-
-```bat
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
-msbuild cli\pmmake.dproj /t:Build /p:Config=Release /p:Platform=Win64
-```
-
-`cli\pmmake.dproj` 带有 `DCC_UnitSearchPath = ..\src`，因为 `pmmake.pms` 设置了 `emitpaths = on`，所以不需要全局 Delphi 库路径也能用 `msbuild` 编译。
-
-### 重新生成随仓库分发的工程文件
-
-`cli\` 和 `gui\` 下的工程文件由工具自己生成：
-
-```bat
-make.cmd cli
-make.cmd gen
-```
-
-`make.cmd gen` 运行 `pmmake.exe pmmake.pms`，原地重写 `cli\pmmake.lpi`、`cli\pmmake.dproj` 和 `gui\pmmake_gui.lpi`。重复生成得到完全相同的文件（GUID 稳定、不含时间戳）。
+Delphi 版命令行构建与 MSBuild 路径说明见[构建文档](BUILD.md)。`pmmake.pms` 会原地重写 `cli\pmmake.lpi`、`cli\pmmake.dproj` 和 `gui\pmmake_gui.lpi`；重复生成得到逐字节一致的文件（GUID 稳定、无时间戳）。
 
 ## 命令行参考
 
@@ -129,13 +91,13 @@ pmmake --build-tree=<dir> [--jobs=N] [--mode=NAME] [--rebuild]
 
 退出码：`0` = 全部工程文件写入成功（且请求的构建全部成功）；`1` = 至少有一处失败；`2` = 用法错误。`--doctor` 在至少有一种可用工具链时退出码为 `0`。
 
-典型运行方式：
+典型运行方式（先设置 `set PM=C:\Temp\Z-PasMake\bin\pmmake.exe`）：
 
 ```bat
-bin\pmmake.exe pmmake.pms --verbose
-bin\pmmake.exe pmmake.pms --build --mode=Release
-bin\pmmake.exe --doctor
-bin\pmmake.exe --build-tree=examples\pack --mode=Release --jobs=4 --log-dir=C:\Temp\Z-PasMake\logs
+%PM% pmmake.pms --verbose
+%PM% pmmake.pms --build --mode=Release
+%PM% --doctor
+%PM% --build-tree=examples\pack --mode=Release --jobs=4 --log-dir=C:\Temp\Z-PasMake\logs
 ```
 
 普通运行的输出是一行摘要：
@@ -259,10 +221,10 @@ end
 
 ## 示例
 
-每个示例目录都有自己的脚本，必要时附 README。执行 `make.cmd all` 之后工具位于 `%PMMAKE_OUT%\bin\pmmake.exe`（默认 `C:\Temp\Z-PasMake\bin\pmmake.exe`）；在仓库根目录运行示例：
+每个示例目录都有自己的脚本，必要时附 README。先按[构建文档](BUILD.md)构建工具并设置 `set PM=C:\Temp\Z-PasMake\bin\pmmake.exe`；在仓库根目录运行示例：
 
 ```bat
-set PM=%PMMAKE_OUT%\bin\pmmake.exe
+set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
 %PM% examples\hello\script\hello.pms --build --mode=Release
 %PM% examples\lclapp\script\lclapp.pms --build --mode=Release
 %PM% examples\vclapp\script\vclapp.pms --build --mode=Release
