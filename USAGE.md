@@ -1,6 +1,6 @@
 # Z-PasMake 使用指南
 
-> 相关文档：[中文 README](README.md) ｜ [English README](README_en.md) ｜ [Usage Guide (English)](USAGE_en.md) ｜ [LLM 入口](llm.txt)
+> 相关文档：[中文 README](README.md) ｜ [English README](README_en.md) ｜ [构建文档](BUILD.md) ｜ [Build Guide (English)](BUILD_en.md) ｜ [Usage Guide (English)](USAGE_en.md) ｜ [LLM 入口](llm.txt)
 
 本文是 `pmmake` 的实战手册：从构建工具、写第一份脚本、生成并编译工程，到 GUI 使用、批处理、排错和在自己项目里落地。全部命令与输出均在 Windows + Lazarus 4.8 / FPC 3.2.2 + Delphi 37.0 上实测。
 
@@ -26,21 +26,21 @@
 前提：Windows；已安装 Lazarus 4.x（自带 FPC 3.2.2）和/或 Delphi（自带 msbuild）。
 
 ```bat
-rem 1) 构建命令行工具（输出到 C:\Temp\Z-PasMake\bin\pmmake.exe）
-make.cmd cli
+rem 1) 先按 BUILD.md 第 3 节编译出 pmmake.exe，然后设置路径
 set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
 
 rem 2) 检查本机工具链
-%PM% --doctor
+"%PM%" --doctor
 
 rem 3) 用仓库自带的最小示例体验生成 + 编译
-%PM% examples\hello\script\hello.pms --dry-run
-%PM% examples\hello\script\hello.pms --build --mode=Release
+"%PM%" examples\hello\script\hello.pms --dry-run
+"%PM%" examples\hello\script\hello.pms --build --mode=Release
 
 rem 4) 运行生成的两个程序
 examples\hello\bin\hello.exe
 examples\hello\bin\delphi\hello.exe
 ```
+
 
 预期输出摘要：
 
@@ -55,64 +55,18 @@ builds=2 buildfailed=0
 
 ## 2. 构建 pmmake 本身
 
-### 2.1 一条命令（推荐）
+完整环境要求、官方下载地址、依赖说明与逐行命令见[构建文档](BUILD.md)。
+
+构建完成后，CLI/GUI 位于 `C:\Temp\Z-PasMake\bin\`，接下来使用：
 
 ```bat
-make.cmd            rem 等同 make.cmd all：构建 CLI（Lazbuild/FPC）和 GUI（LCL）
-make.cmd cli        rem 只构建 cli\pmmake.lpi
-make.cmd gui        rem 只构建 gui\pmmake_gui.lpi
-make.cmd delphi     rem 构建 cli\pmmake.dproj（Release / Win64）
-make.cmd gen        rem 用已构建的 pmmake.exe 重写仓库里的工程文件
-make.cmd doctor     rem 打印工具链报告
-make.cmd clean      rem 删除输出根
+cd /d D:\git\Z-PasMake
+set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+"%PM%" --doctor
+"%PM%" pmmake.pms
 ```
 
-所有中间文件与可执行文件都落在 `PMMAKE_OUT`（默认 `C:\Temp\Z-PasMake`）：
-
-| 产物 | 路径 |
-|---|---|
-| FPC 版 CLI | `%PMMAKE_OUT%\bin\pmmake.exe` |
-| LCL 版 GUI | `%PMMAKE_OUT%\bin\pmmake_gui.exe` |
-| Delphi 版 CLI | `%PMMAKE_OUT%\bin\delphi\pmmake.exe` |
-| Lazarus 中间文件 | `%PMMAKE_OUT%\cli\units`、`%PMMAKE_OUT%\gui\units` |
-| Delphi DCU | `%PMMAKE_OUT%\delphi\dcu` |
-
-想要别的输出位置，先设环境变量：
-
-```bat
-set PMMAKE_OUT=D:\build\Z-PasMake
-make.cmd all
-```
-
-`make.cmd` 会自动查找 `lazbuild.exe`（`PATH` 或 `C:\lazarus`）、`MSBuild.exe`（`PATH` 或 VS2022）、`rsvars.bat`（默认 Delphi 37 Studio 目录）。需要时可用环境变量 `LAZBUILD`、`DELPHI_BDS`、`MSBUILD_EXE` 显式指定。
-
-### 2.2 不用 make.cmd
-
-```bat
-lazbuild cli\pmmake.lpi --bm=Release
-lazbuild gui\pmmake_gui.lpi --bm=Release
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
-msbuild cli\pmmake.dproj /t:Build /p:Config=Release /p:Platform=Win64
-```
-
-重定向输出而不改工程文件：
-
-```bat
-lazbuild cli\pmmake.lpi --bm=Release --opt=-FU..\out\cli --opt=-FE..\out\bin
-```
-
-`cli\pmmake.dproj` 里已有 `DCC_UnitSearchPath = ..\src`（来自脚本的 `emitpaths = on`），不需要配置全局 Delphi 库路径。
-
-### 2.3 重新生成仓库里的工程文件
-
-`cli\`、`gui\` 和 `examples\` 里的 `.lpi` / `.dproj` 都是 pmmake 自己生成的：
-
-```bat
-make.cmd cli
-make.cmd gen
-```
-
-`gen` 运行 `pmmake.exe pmmake.pms`，原地刷新 `cli\pmmake.lpi`、`cli\pmmake.dproj`、`gui\pmmake_gui.lpi`。重复执行结果逐字节一致（GUID 由工程路径推导，无时间戳）。
+`pmmake.pms` 会原地刷新 `cli\pmmake.lpi`、`cli\pmmake.dproj`、`gui\pmmake_gui.lpi`。重复执行结果逐字节一致（GUID 由工程路径推导，无时间戳）。
 
 ---
 
@@ -314,7 +268,7 @@ pmmake --help
 ## 8. 图形界面（pmmake_gui.exe）
 
 ```bat
-%PMMAKE_OUT%\bin\pmmake_gui.exe
+C:\Temp\Z-PasMake\bin\pmmake_gui.exe
 ```
 
 窗口是真正的 LCL 窗体（`gui\PM.UI.Main.lfm` + `PM.UI.Main.pas`，所有控件带 `Anchors`，缩放窗口时自动重排）：
@@ -350,7 +304,7 @@ pmmake_gui.exe --generate=examples\pack\pack.pms --build --mode=Release --ignore
 
 ## 9. 示例工程逐个跑
 
-先构建：`make.cmd all`，然后设置 `set PM=%PMMAKE_OUT%\bin\pmmake.exe`。
+先按[构建文档](BUILD.md)构建工具，然后设置 `set PM=C:\Temp\Z-PasMake\bin\pmmake.exe`。
 
 | 示例 | 命令 | 生成 | 预期 |
 |---|---|---|---|
@@ -401,7 +355,7 @@ examples\pack\bin\delphi\pack_vcl.exe --auto --log=..\shots\vcl.log --shot=..\sh
 | 现象 | 原因与处理 |
 |---|---|
 | `pmmake` 拒绝生成 `.dproj` / `.lpi` | 本机缺少 Delphi 或 Lazarus。安装工具链，或临时加 `--ignore-env`（这只跳过检查，编译仍需要真实工具链）。 |
-| `make.cmd` 报找不到 `lazbuild.exe` / `MSBuild.exe` | 检查 `PATH`，或设置环境变量 `LAZBUILD` / `DELPHI_BDS` / `MSBUILD_EXE`。 |
+| 命令行报找不到 `lazbuild.exe` / `MSBuild.exe` | 检查安装目录和 `PATH`；按[构建文档](BUILD.md)使用实际完整路径，或把工具目录加入 `PATH`。 |
 | `lazbuild` 报 `Path "X:\" not found` | FPC 不能搜索盘符根目录；把 `unitpath` 指向其下的真实子目录（或用目录链接）。 |
 | `msbuild` 报找不到 Z 单元 | `.dproj` 未写 `DCC_UnitSearchPath`。在脚本里给 Delphi 工程加 `emitpaths = on` 并重新生成。 |
 | `lazbuild` 找不到某个构建模式 | `.lpi` 里没有该模式；重新用脚本生成，或用 `--bm=Release` 对应脚本 `defaultmode = Release`。 |
