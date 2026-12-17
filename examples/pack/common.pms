@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Demo pack - shared settings, included by pack.script.
+// Demo pack - shared settings, included by pack.pms.
 //
 // Both scripts live in examples\pack\, so every relative path below is written
 // from that folder:
