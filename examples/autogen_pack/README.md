@@ -4,7 +4,7 @@ This pack exists to exercise `pmmake`'s **`discover`** pass:
 
 - `projects\` holds **source only** (`.lpr` / `.dpr` / `.pas` / `.lfm` / `.dfm`);
   there is not a single `.lpi` or `.dproj` in the checked-in tree;
-- `autogen.script` consists of one `discover 'projects'` block, which walks
+- `autogen.pms` consists of one `discover 'projects'` block, which walks
   every folder that holds a main source;
 - when the script runs, `pmmake` generates an `.lpi` for each `.lpr` and a
   `.dproj` for each `.dpr`, then compiles them with `lazbuild` / `msbuild`;
@@ -18,13 +18,13 @@ This pack exists to exercise `pmmake`'s **`discover`** pass:
 From the repository root:
 
 ```powershell
-C:\Temp\Z-PasMake\bin\pmmake.exe examples\autogen_pack\autogen.script --build --mode=Release
+C:\Temp\Z-PasMake\bin\pmmake.exe examples\autogen_pack\autogen.pms --build --mode=Release
 ```
 
 Preview what would be generated without writing anything:
 
 ```powershell
-C:\Temp\Z-PasMake\bin\pmmake.exe examples\autogen_pack\autogen.script --dry-run
+C:\Temp\Z-PasMake\bin\pmmake.exe examples\autogen_pack\autogen.pms --dry-run
 ```
 
 The generated `.lpi` / `.dproj` files appear next to each main source under
@@ -55,7 +55,7 @@ executable (`<exe>.auto.log`).
 
 ## Script comment syntax
 
-A `.script` file accepts four comment styles; the parser skips all of them:
+A `.pms` file accepts four comment styles; the parser skips all of them:
 
 | Form | Example |
 |---|---|
