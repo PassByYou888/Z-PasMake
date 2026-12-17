@@ -29,6 +29,6 @@ program pmmake;
   in pmmake.body.inc beside this file.
 
   FPC / Lazarus:  lazbuild cli\pmmake.lpi
-  Delphi:         pmmake pmmake.script --build --mode=Release
+  Delphi:         pmmake pmmake.pms --build --mode=Release
                   (or msbuild cli\pmmake.dproj /p:Config=Release /p:Platform=Win64) }
 {$I pmmake.body.inc}
