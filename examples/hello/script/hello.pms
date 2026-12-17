@@ -1,8 +1,8 @@
 // ---------------------------------------------------------------------------
 // Example 1 - one console program, both project files.
 //
-//   pmmake hello.script            writes hello.dproj and hello.lpi
-//   pmmake hello.script --build    writes them and compiles both
+//   pmmake hello.pms            writes hello.dproj and hello.lpi
+//   pmmake hello.pms --build    writes them and compiles both
 //
 // Every path below is relative to THIS script file:
 //   ..\src        = the folder that holds hello.dpr / hello.lpr
