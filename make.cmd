@@ -8,7 +8,7 @@ rem   all     build the CLI (Lazarus/FPC) and the GUI (Lazarus/LCL); default
 rem   cli     build cli\pmmake.lpi     -> %%PMMAKE_OUT%%\bin\pmmake.exe
 rem   gui     build gui\pmmake_gui.lpi -> %%PMMAKE_OUT%%\bin\pmmake_gui.exe
 rem   delphi  build cli\pmmake.dproj   -> %%PMMAKE_OUT%%\bin\delphi\pmmake.exe
-rem   gen     run the built pmmake.exe on pmmake.script to rewrite the
+rem   gen     run the built pmmake.exe on pmmake.pms to rewrite the
 rem           project files that live in the repository
 rem   doctor  print the toolchain report (pmmake --doctor)
 rem   clean   delete %%PMMAKE_OUT%%
@@ -71,7 +71,7 @@ if not exist "%PMMAKE_OUT%\bin\pmmake.exe" (
   exit /b 1
 )
 pushd "%ROOT%"
-"%PMMAKE_OUT%\bin\pmmake.exe" pmmake.script
+"%PMMAKE_OUT%\bin\pmmake.exe" pmmake.pms
 set "RC=%ERRORLEVEL%"
 popd
 exit /b %RC%
