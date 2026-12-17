@@ -34,8 +34,8 @@ rem 2) 检查本机工具链
 %PM% --doctor
 
 rem 3) 用仓库自带的最小示例体验生成 + 编译
-%PM% examples\hello\script\hello.script --dry-run
-%PM% examples\hello\script\hello.script --build --mode=Release
+%PM% examples\hello\script\hello.pms --dry-run
+%PM% examples\hello\script\hello.pms --build --mode=Release
 
 rem 4) 运行生成的两个程序
 examples\hello\bin\hello.exe
@@ -112,7 +112,7 @@ make.cmd cli
 make.cmd gen
 ```
 
-`gen` 运行 `pmmake.exe pmmake.script`，原地刷新 `cli\pmmake.lpi`、`cli\pmmake.dproj`、`gui\pmmake_gui.lpi`。重复执行结果逐字节一致（GUID 由工程路径推导，无时间戳）。
+`gen` 运行 `pmmake.exe pmmake.pms`，原地刷新 `cli\pmmake.lpi`、`cli\pmmake.dproj`、`gui\pmmake_gui.lpi`。重复执行结果逐字节一致（GUID 由工程路径推导，无时间戳）。
 
 ---
 
@@ -149,10 +149,10 @@ myproj\
     main.dpr
     util.pas
   scripts\
-    build.script
+    build.pms
 ```
 
-`scripts\build.script`：
+`scripts\build.pms`：
 
 ```
 // 最小脚本：同一份源码分别生成 Lazarus 和 Delphi 工程
@@ -185,9 +185,9 @@ end
 在 `myproj` 根目录执行：
 
 ```bat
-%PM% scripts\build.script --dry-run
-%PM% scripts\build.script
-%PM% scripts\build.script --build --mode=Release
+%PM% scripts\build.pms --dry-run
+%PM% scripts\build.pms
+%PM% scripts\build.pms --build --mode=Release
 ```
 
 - 生成：`app\main.lpi`（在 `main.lpr` 旁）、`app\main.dproj`（在 `main.dpr` 旁）。
@@ -209,7 +209,7 @@ end
 
 ```
 set out = '..\bin';             // 字符串变量
-include 'common.script';        // 引入共享设置
+include 'common.pms';        // 引入共享设置
 ```
 
 - 用 `${name}` 引用；未知变量原样保留并报告，不会静默变空串。
@@ -277,7 +277,7 @@ end
 
 ## 6. 路径语义与输出目录
 
-- **脚本里的相对路径**：一律相对于写着它的 `.script` 文件目录解析。
+- **脚本里的相对路径**：一律相对于写着它的 `.pms` 文件目录解析。
 - **生成的工程文件里**：全部转换为相对于该工程文件所在的目录。无法相对化的路径会告警，不会硬写绝对路径。
 - **`output`**：相对脚本解析，写入工程文件时再换算成相对工程文件目录。
 - **`intdir`**：按原文写入工程文件，即相对于工程文件（`.lpi`/`.dproj`）所在目录。建议每个工程用独立中间目录，避免不同工程互相污染 `.ppu` / `.dcu`。
@@ -305,7 +305,7 @@ pmmake --help
 脚本 + 树构建组合：
 
 ```bat
-%PM% examples\autogen_pack\autogen.script
+%PM% examples\autogen_pack\autogen.pms
 %PM% --build-tree=examples\autogen_pack --mode=Release --jobs=4
 ```
 
@@ -319,7 +319,7 @@ pmmake --help
 
 窗口是真正的 LCL 窗体（`gui\PM.UI.Main.lfm` + `PM.UI.Main.pas`，所有控件带 `Anchors`，缩放窗口时自动重排）：
 
-1. **Script file** 输入或 **Browse** 选择 `.script`（默认支持选择后直接预览/生成）。
+1. **Script file** 输入或 **Browse** 选择 `.pms`（默认支持选择后直接预览/生成）。
 2. **Mode** 选择 `(project default)` / `Debug` / `Release`。
 3. **Preview** 只做试运行；**Generate** 正式写出工程文件。
 4. 需要写完即编译时勾选 **Build after write**，并按需设置 **Dry run**、**Verbose log**。
@@ -330,8 +330,8 @@ pmmake --help
 
 ```bat
 pmmake_gui.exe --doctor --shot=C:\Temp\gui_doctor.bmp
-pmmake_gui.exe --preview --generate=examples\pack\pack.script --shot=C:\Temp\gui_gen.bmp
-pmmake_gui.exe --generate=examples\pack\pack.script --build --mode=Release --ignore-env
+pmmake_gui.exe --preview --generate=examples\pack\pack.pms --shot=C:\Temp\gui_gen.bmp
+pmmake_gui.exe --generate=examples\pack\pack.pms --build --mode=Release --ignore-env
 ```
 
 | 开关 | 动作 |
@@ -354,11 +354,11 @@ pmmake_gui.exe --generate=examples\pack\pack.script --build --mode=Release --ign
 
 | 示例 | 命令 | 生成 | 预期 |
 |---|---|---|---|
-| `examples\hello` | `%PM% examples\hello\script\hello.script --build --mode=Release` | 1 `.lpi` + 1 `.dproj` | 2 个工程构建成功；两个 exe 分别打印 `lazarus build ok...` / `delphi build ok...` |
-| `examples\lclapp` | `%PM% examples\lclapp\script\lclapp.script --build --mode=Release` | 1 `.lpi` | LCL 窗体程序构建成功 |
-| `examples\vclapp` | `%PM% examples\vclapp\script\vclapp.script --build --mode=Release` | 1 `.lpi` + 2 `.dproj` | VCL 窗体 + 控制台工具构建成功 |
-| `examples\pack` | `%PM% examples\pack\pack.script --build --mode=Release` | 5 `.lpi` + 2 `.dproj` | 7 个工程构建成功；控制台程序输出 `RESULT: PASS` |
-| `examples\autogen_pack` | `%PM% examples\autogen_pack\autogen.script --build --mode=Release` | 8 `.lpi` + 6 `.dproj` | 14 个源码工程被发现、生成并构建成功 |
+| `examples\hello` | `%PM% examples\hello\script\hello.pms --build --mode=Release` | 1 `.lpi` + 1 `.dproj` | 2 个工程构建成功；两个 exe 分别打印 `lazarus build ok...` / `delphi build ok...` |
+| `examples\lclapp` | `%PM% examples\lclapp\script\lclapp.pms --build --mode=Release` | 1 `.lpi` | LCL 窗体程序构建成功 |
+| `examples\vclapp` | `%PM% examples\vclapp\script\vclapp.pms --build --mode=Release` | 1 `.lpi` + 2 `.dproj` | VCL 窗体 + 控制台工具构建成功 |
+| `examples\pack` | `%PM% examples\pack\pack.pms --build --mode=Release` | 5 `.lpi` + 2 `.dproj` | 7 个工程构建成功；控制台程序输出 `RESULT: PASS` |
+| `examples\autogen_pack` | `%PM% examples\autogen_pack\autogen.pms --build --mode=Release` | 8 `.lpi` + 6 `.dproj` | 14 个源码工程被发现、生成并构建成功 |
 
 控制台程序自检：
 
@@ -384,13 +384,13 @@ examples\pack\bin\delphi\pack_vcl.exe --auto --log=..\shots\vcl.log --shot=..\sh
 ## 10. 在自己的项目里使用
 
 1. **放置工具**：把 `pmmake.exe` 放到 `PATH` 或固定目录，例如 `C:\Temp\Z-PasMake\bin`。
-2. **写脚本**：每个产品或每个目录一份 `.script`，公共设置放 `common.script` 用 `include` 引入。
+2. **写脚本**：每个产品或每个目录一份 `.pms`，公共设置放 `common.pms` 用 `include` 引入。
 3. **分输出目录**：FPC 输出 `bin\`，Delphi 输出 `bin\delphi\`，中间目录每个工程独立。
 4. **Delphi 搜索路径**：
    - 依赖 IDE 全局库路径时保持 `emitpaths = auto`；
    - 需要在干净机器或 CI 上 msbuild 时设 `emitpaths = on`，让 `.dproj` 自包含相对 `unitpath`。
 5. **链接基础库**：`unitpath = '${zlib}';`，让 pmmake 自动定位随仓库分发的 PM 基础库；不放在祖先目录时用 `set zlib = '...'` 指定。
-6. **只做生成**：把 `pmmake xxx.script` 接入你的构建前步骤；要生成+编译就用 `--build --mode=Release`。
+6. **只做生成**：把 `pmmake xxx.pms` 接入你的构建前步骤；要生成+编译就用 `--build --mode=Release`。
 7. **CI / 无人值守**：先 `--doctor`，再 `pmmake script --build --mode=Release --quiet`，检查退出码。
 8. **不要手改生成文件**：工具只修正自己负责的字段，手改的部分虽能保留，但 `pmmake` 重跑会刷新编译选项和路径。
 
