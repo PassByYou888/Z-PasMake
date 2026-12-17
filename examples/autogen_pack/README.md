@@ -13,9 +13,8 @@ This pack exists to exercise `pmmake`'s **`discover`** pass:
 
 ## One command
 
-`make.cmd all` (run in the repository root) builds the tool into
-`%PMMAKE_OUT%\bin\pmmake.exe` (default `C:\Temp\Z-PasMake\bin\pmmake.exe`).
-From the repository root:
+Build `pmmake.exe` first as described in [BUILD.md](../../BUILD.md) (default output:
+`C:\Temp\Z-PasMake\bin\pmmake.exe`), then run from the repository root:
 
 ```powershell
 C:\Temp\Z-PasMake\bin\pmmake.exe examples\autogen_pack\autogen.pms --build --mode=Release
