@@ -27,7 +27,7 @@ program pack_zlib;
 
   pmmake itself is written on PM.Core/PM.Parsing, so the pack must prove that a
   generated project can reach the same units: unitpath points at the runtime
-  library root macro (see common.script) and TTextParsing tokenizes a tiny
+  library root macro (see common.pms) and TTextParsing tokenizes a tiny
   Pascal statement.  A wrong search path fails here at compile time instead of
   later in a big project.
 
