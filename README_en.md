@@ -76,24 +76,37 @@ pmmake --build-tree=<dir> [--jobs=N] [--mode=NAME] [--rebuild]
                 [--target=lpi|dproj|both] [--depth=N] [--log-dir=<dir>]
 ```
 
-| Option | Meaning |
-|---|---|
-| `--dry-run` | Parse the script and report what would be written; write nothing. |
-| `--dump` | Print the parsed project model. |
-| `--build` | Compile every project file right after writing it (lazbuild for `.lpi`, msbuild for `.dproj`). |
-| `--mode=NAME` | Build configuration for `--build` (`Debug`, `Release` or a mode named in the script). |
-| `--rebuild` | With `--build`: force a full rebuild (`-B` for lazbuild). |
-| `--ignore-env` | Write project files even when this machine cannot build them. |
-| `--verbose` | Also print detail-level messages. |
-| `--quiet` | Print only warnings and errors. |
-| `--doctor` | Check the machine for FPC, Lazarus, Delphi, dcc compilers and msbuild and print a report. |
-| `--report=<file>` | With `--doctor`: also save the report as plain text. |
-| `--build-tree=<dir>` | Build every `.lpi` / `.dproj` under `<dir>` without a script. |
-| `--jobs=N` | With `--build-tree`: number of parallel jobs (1..64, default = CPU count). |
-| `--target=lpi\|dproj\|both` | With `--build-tree`: restrict the kind of project built. |
-| `--depth=N` | With `--build-tree`: limit the directory walk depth. |
-| `--log-dir=<dir>` | With `--build-tree`: keep one full log per project in `<dir>`. |
-| `--help` | Print usage. |
+**`--dry-run`**: Meaning: Parse the script and report what would be written; write nothing.
+
+**`--dump`**: Meaning: Print the parsed project model.
+
+**`--build`**: Meaning: Compile every project file right after writing it (lazbuild for `.lpi`, msbuild for `.dproj`).
+
+**`--mode=NAME`**: Meaning: Build configuration for `--build` (`Debug`, `Release` or a mode named in the script).
+
+**`--rebuild`**: Meaning: With `--build`: force a full rebuild (`-B` for lazbuild).
+
+**`--ignore-env`**: Meaning: Write project files even when this machine cannot build them.
+
+**`--verbose`**: Meaning: Also print detail-level messages.
+
+**`--quiet`**: Meaning: Print only warnings and errors.
+
+**`--doctor`**: Meaning: Check the machine for FPC, Lazarus, Delphi, dcc compilers and msbuild and print a report.
+
+**`--report=<file>`**: Meaning: With `--doctor`: also save the report as plain text.
+
+**`--build-tree=<dir>`**: Meaning: Build every `.lpi` / `.dproj` under `<dir>` without a script.
+
+**`--jobs=N`**: Meaning: With `--build-tree`: number of parallel jobs (1..64, default = CPU count).
+
+**`--target=lpi|dproj|both`**: Meaning: With `--build-tree`: restrict the kind of project built.
+
+**`--depth=N`**: Meaning: With `--build-tree`: limit the directory walk depth.
+
+**`--log-dir=<dir>`**: Meaning: With `--build-tree`: keep one full log per project in `<dir>`.
+
+**`--help`**: Meaning: Print usage.
 
 A `discover` block in the script can be combined with `--build-tree`: the
 script generates or corrects the project files first, then the tree is built.
@@ -138,17 +151,23 @@ control uses `Anchors` so resizing the window reflows the layout).
 
 Unattended switches (used for automated verification and headless runs):
 
-| Switch | Effect |
-|---|---|
-| `--doctor` | Click **Check tools** and fill the memo with the report. |
-| `--report=<file>` | Save the memo text to `<file>` (implies `--doctor`). |
-| `--generate=<script>` | Put `<script>` in the edit box and click **Generate**. |
-| `--preview` | Click **Preview** before generating. |
-| `--build` | Tick **Build after write** before generating. |
-| `--mode=<name>` | Select the build mode before generating. |
-| `--ignore-env` | Write project files even if this machine cannot build them. |
-| `--shot=<file.bmp>` | Save the window image to `<file.bmp>` and a trace to `<file.bmp>.txt`, then exit. |
-| `--wait=<ms>` | Keep the window on screen for `<ms>` milliseconds before exiting. |
+**`--doctor`**: Effect: Click **Check tools** and fill the memo with the report.
+
+**`--report=<file>`**: Effect: Save the memo text to `<file>` (implies `--doctor`).
+
+**`--generate=<script>`**: Effect: Put `<script>` in the edit box and click **Generate**.
+
+**`--preview`**: Effect: Click **Preview** before generating.
+
+**`--build`**: Effect: Tick **Build after write** before generating.
+
+**`--mode=<name>`**: Effect: Select the build mode before generating.
+
+**`--ignore-env`**: Effect: Write project files even if this machine cannot build them.
+
+**`--shot=<file.bmp>`**: Effect: Save the window image to `<file.bmp>` and a trace to `<file.bmp>.txt`, then exit.
+
+**`--wait=<ms>`**: Effect: Keep the window on screen for `<ms>` milliseconds before exiting.
 
 ## Script language
 
@@ -188,9 +207,7 @@ that contains them (the top-level script or the file named by `include`).
 
 ### Built-in variables
 
-| Variable | Value |
-|---|---|
-| `${zlib}` | Absolute path of the runtime library root, detected at parse time.  Starting at the script folder and walking up, each ancestor directory `d` is tested in order: if `<d>\src\PM.Define.inc` exists, `<d>\src` is used; otherwise if `<d>\PM.Define.inc` exists, `d` is used. The legacy `<d>\src\Z.Define.inc` / `<d>\Z.Define.inc` layout is still recognized for compatibility.  This lets the same script run in the published repository (library vendored in `src\`) and in the authoring tree (library beside the tool) without a path edit.  A script may still override it with an explicit `set zlib = '...';`, and relative paths in the expanded value are resolved as usual. |
+**`${zlib}`**: Absolute path of the runtime library root, detected at parse time.  Starting at the script folder and walking up, each ancestor directory `d` is tested in order: if `<d>\src\PM.Define.inc` exists, `<d>\src` is used; otherwise if `<d>\PM.Define.inc` exists, `d` is used. The legacy `<d>\src\Z.Define.inc` / `<d>\Z.Define.inc` layout is still recognized for compatibility.  This lets the same script run in the published repository (library vendored in `src\`) and in the authoring tree (library beside the tool) without a path edit.  A script may still override it with an explicit `set zlib = '...';`, and relative paths in the expanded value are resolved as usual.
 
 Variables are written as `${name}` anywhere a value is accepted.  An unknown
 variable is left in the text verbatim and reported by the generator instead of
@@ -198,42 +215,65 @@ being silently replaced by an empty string.
 
 ### Project attributes
 
-| Attribute | Values | Meaning |
-|---|---|---|
-| `kind` | `console`, `vcl`, `fmx`, `lcl`, `auto` | Project kind.  `lcl` adds the LCL package requirement for Lazarus; `auto` (discover) picks from the `.lfm` / `.dfm` beside the source. |
-| `apptype` | `console`, `gui` | Application type written to `.dproj` / `.lpi`. |
-| `source` | one or more paths | `*.dpr` produces a `.dproj`, `*.lpr` produces an `.lpi`; both may be listed. |
-| `unit` / `units` | one or more paths | Extra source units to register in the project file. |
-| `unitpath` / `unitpaths` / `searchpath` | directories | Unit search directories.  Lazarus always gets them in `.lpi` (`OtherUnitFiles`); Delphi gets them in `.dproj` only when `emitpaths = on`.  Repeated directories are collapsed automatically. |
-| `define` / `defines` | names | Extra conditional defines. |
-| `requires` | package names | Additional Lazarus requirements. |
-| `packages` | package names | Additional Delphi packages. |
-| `output` / `outdir` | directory | Where the executable goes (resolved against the script, written relative to the project file). |
-| `intdir` / `dcuout` / `unitout` | directory | Compiler intermediate directory, written verbatim relative to the project file. |
-| `icon` | `.ico` path | Application icon. |
-| `platforms` | `win32`, `win64` | Delphi target platforms (default both). |
-| `optimize` | `0`..`3` | Optimization level. |
-| `debuginfo` | `on`, `off`, `0`..`3` | Debug information level (`on` = full). |
-| `emitpaths` | `auto` (default), `on`, `off` | Whether `DCC_UnitSearchPath` is written into `.dproj`.  `auto` omits it for Delphi (build with a global library path); `on` writes the relative `unitpath` list; `off` never writes it.  Lazarus `.lpi` files always carry their search path. |
-| `scan` | `on`, `off`, `deep` | Recursively scan the source tree and append every folder containing source files to the unit search path. |
-| `scandepth` | `0`..`32` (default 6) | Scan depth. |
-| `scanskip` | folder names | Extra folders excluded from the scan. |
-| `scandir` | directory | Scan root when it is not the main source folder. |
-| `modes` / `configs` / `buildmodes` | names | Build configurations to generate (default `Debug, Release`). |
-| `defaultmode` / `defaultconfig` | name | Configuration selected by default (when omitted the first mode, `Debug`, is the default; every example script in this repository sets `defaultmode = Release` explicitly). |
-| `dpi` | `96`, `120`, ... | Design-time DPI written to `.lpi`. |
-| `delphi` / `lazarus` | explicit source path | Override the main source for one target. |
+**`kind`**: Values: `console`, `vcl`, `fmx`, `lcl`, `auto`; Meaning: Project kind.  `lcl` adds the LCL package requirement for Lazarus; `auto` (discover) picks from the `.lfm` / `.dfm` beside the source.
+
+**`apptype`**: Values: `console`, `gui`; Meaning: Application type written to `.dproj` / `.lpi`.
+
+**`source`**: Values: one or more paths; Meaning: `*.dpr` produces a `.dproj`, `*.lpr` produces an `.lpi`; both may be listed.
+
+**`unit` / `units`**: Values: one or more paths; Meaning: Extra source units to register in the project file.
+
+**`unitpath` / `unitpaths` / `searchpath`**: Values: directories; Meaning: Unit search directories.  Lazarus always gets them in `.lpi` (`OtherUnitFiles`); Delphi gets them in `.dproj` only when `emitpaths = on`.  Repeated directories are collapsed automatically.
+
+**`define` / `defines`**: Values: names; Meaning: Extra conditional defines.
+
+**`requires`**: Values: package names; Meaning: Additional Lazarus requirements.
+
+**`packages`**: Values: package names; Meaning: Additional Delphi packages.
+
+**`output` / `outdir`**: Values: directory; Meaning: Where the executable goes (resolved against the script, written relative to the project file).
+
+**`intdir` / `dcuout` / `unitout`**: Values: directory; Meaning: Compiler intermediate directory, written verbatim relative to the project file.
+
+**`icon`**: Values: `.ico` path; Meaning: Application icon.
+
+**`platforms`**: Values: `win32`, `win64`; Meaning: Delphi target platforms (default both).
+
+**`optimize`**: Values: `0`..`3`; Meaning: Optimization level.
+
+**`debuginfo`**: Values: `on`, `off`, `0`..`3`; Meaning: Debug information level (`on` = full).
+
+**`emitpaths`**: Values: `auto` (default), `on`, `off`; Meaning: Whether `DCC_UnitSearchPath` is written into `.dproj`.  `auto` omits it for Delphi (build with a global library path); `on` writes the relative `unitpath` list; `off` never writes it.  Lazarus `.lpi` files always carry their search path.
+
+**`scan`**: Values: `on`, `off`, `deep`; Meaning: Recursively scan the source tree and append every folder containing source files to the unit search path.
+
+**`scandepth`**: Values: `0`..`32` (default 6); Meaning: Scan depth.
+
+**`scanskip`**: Values: folder names; Meaning: Extra folders excluded from the scan.
+
+**`scandir`**: Values: directory; Meaning: Scan root when it is not the main source folder.
+
+**`modes` / `configs` / `buildmodes`**: Values: names; Meaning: Build configurations to generate (default `Debug, Release`).
+
+**`defaultmode` / `defaultconfig`**: Values: name; Meaning: Configuration selected by default (when omitted the first mode, `Debug`, is the default; every example script in this repository sets `defaultmode = Release` explicitly).
+
+**`dpi`**: Values: `96`, `120`, ...; Meaning: Design-time DPI written to `.lpi`.
+
+**`delphi` / `lazarus`**: Values: explicit source path; Meaning: Override the main source for one target.
 
 ### `discover` options
 
-| Option | Values | Meaning |
-|---|---|---|
-| `discover 'dir'` | directory | Root to walk (relative to the script). |
-| `depth` | number | How many levels below the root to search. |
-| `kinds` | `both`, `dpr`, `lpr` | Which project files may be produced. |
-| `missing` | `generate`, `skip` | What to do when no project file exists. |
-| `existing` | `correct`, `keep`, `skip` | What to do when one already exists: rewrite only the owned parts, leave it untouched, or ignore the source. |
-| `kind` | same as project `kind` | Kind for discovered projects (`auto` = detect from form files). |
+**`discover 'dir'`**: Values: directory; Meaning: Root to walk (relative to the script).
+
+**`depth`**: Values: number; Meaning: How many levels below the root to search.
+
+**`kinds`**: Values: `both`, `dpr`, `lpr`; Meaning: Which project files may be produced.
+
+**`missing`**: Values: `generate`, `skip`; Meaning: What to do when no project file exists.
+
+**`existing`**: Values: `correct`, `keep`, `skip`; Meaning: What to do when one already exists: rewrite only the owned parts, leave it untouched, or ignore the source.
+
+**`kind`**: Values: same as project `kind`; Meaning: Kind for discovered projects (`auto` = detect from form files).
 
 Correction keeps everything the script does not own: icons, version info,
 packages, extra units and hand edits survive; only compiler options, build
@@ -285,6 +325,10 @@ For step-by-step tutorials, troubleshooting and integration advice see the
 - **Unicode-safe paths**: all path handling uses `UnicodeString`-based helpers,
   so non-ASCII folder names survive FPC's UTF-8 console handling.
 
-## License
+## Copyright and license
 
-MIT.  See `LICENSE`.
+The original source, scripts, demos and documentation in this repository were written by Lao Zhang (PassByYou888) and are released under the **MIT License** in [`LICENSE`](LICENSE) (Copyright (c) 2026 Lao Zhang). Keep the copyright and license notices and the third-party attributions below when redistributing.
+
+`src/` contains the following third-party or historically attributed components (some file headers were normalised to LaoZhang MIT during packaging, which does not change the original ownership): `PM.Delphi.JsonDataObjects.pas` (JsonDataObjects, MIT, Copyright (c) 2015-2016 Andreas Hausladen); `PM.MD5.pas` and its assembly (public work of Peter Sawatzki / Maxim Masiutin, MPL-2.0 or LGPL-3.0-or-later dual license); `PM.AES.pas` (historical attribution: EldoS / Alexander Ionov) and `PM.Int128.pas` (historical attribution: eStreamSoftware/delphi-int128); the Blowfish implementation (mbed TLS port, Apache-2.0, ARM Limited); the Serpent implementation (official reference port; no explicit upstream license text attached, residual risk); and the Snappy algorithm implementation (Google Snappy, BSD-3-Clause). These components remain under their original licenses and should not be described as solely original to the repository author; verify and retain the applicable license texts and attributions before commercial redistribution.
+
+This project is provided "as is", without patent or title warranties.
