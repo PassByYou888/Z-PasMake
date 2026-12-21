@@ -46,13 +46,13 @@ LICENSE                   MIT
 完整环境要求、官方下载地址、依赖与逐行操作见[构建文档](BUILD.md)。核心命令：
 
 ```bat
-cd /d D:\git\Z-PasMake
-if not exist C:\Temp\Z-PasMake\cli\units mkdir C:\Temp\Z-PasMake\cli\units
-if not exist C:\Temp\Z-PasMake\gui\units mkdir C:\Temp\Z-PasMake\gui\units
-if not exist C:\Temp\Z-PasMake\bin mkdir C:\Temp\Z-PasMake\bin
-C:\lazarus\lazbuild.exe cli\pmmake.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\cli\units --opt=-FEC:\Temp\Z-PasMake\bin
-C:\lazarus\lazbuild.exe gui\pmmake_gui.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\gui\units --opt=-FEC:\Temp\Z-PasMake\bin
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-PasMake
+if not exist <temp>\Z-PasMake\cli\units mkdir <temp>\Z-PasMake\cli\units
+if not exist <temp>\Z-PasMake\gui\units mkdir <temp>\Z-PasMake\gui\units
+if not exist <temp>\Z-PasMake\bin mkdir <temp>\Z-PasMake\bin
+<Lazarus>\lazbuild.exe cli\pmmake.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\cli\units --opt=-FEC:\Temp\Z-PasMake\bin
+<Lazarus>\lazbuild.exe gui\pmmake_gui.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\gui\units --opt=-FEC:\Temp\Z-PasMake\bin
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 "%PM%" pmmake.pms
 ```
 
@@ -104,13 +104,13 @@ pmmake --build-tree=<dir> [--jobs=N] [--mode=NAME] [--rebuild]
 
 退出码：`0` = 全部工程文件写入成功（且请求的构建全部成功）；`1` = 至少有一处失败；`2` = 用法错误。`--doctor` 在至少有一种可用工具链时退出码为 `0`。
 
-典型运行方式（先设置 `set PM=C:\Temp\Z-PasMake\bin\pmmake.exe`）：
+典型运行方式（先设置 `set PM=<temp>\Z-PasMake\bin\pmmake.exe`）：
 
 ```bat
 %PM% pmmake.pms --verbose
 %PM% pmmake.pms --build --mode=Release
 %PM% --doctor
-%PM% --build-tree=examples\pack --mode=Release --jobs=4 --log-dir=C:\Temp\Z-PasMake\logs
+%PM% --build-tree=examples\pack --mode=Release --jobs=4 --log-dir=<temp>\Z-PasMake\logs
 ```
 
 普通运行的输出是一行摘要：
@@ -261,10 +261,10 @@ end
 
 ## 示例
 
-每个示例目录都有自己的脚本，必要时附 README。先按[构建文档](BUILD.md)构建工具并设置 `set PM=C:\Temp\Z-PasMake\bin\pmmake.exe`；在仓库根目录运行示例：
+每个示例目录都有自己的脚本，必要时附 README。先按[构建文档](BUILD.md)构建工具并设置 `set PM=<temp>\Z-PasMake\bin\pmmake.exe`；在仓库根目录运行示例：
 
 ```bat
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 %PM% examples\hello\script\hello.pms --build --mode=Release
 %PM% examples\lclapp\script\lclapp.pms --build --mode=Release
 %PM% examples\vclapp\script\vclapp.pms --build --mode=Release

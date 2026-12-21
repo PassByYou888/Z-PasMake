@@ -23,11 +23,11 @@
 安装步骤：
 
 1. 从官方页面下载 Windows 64 位 Lazarus 4.8 安装包（安装包内含 FPC 3.2.2）。
-2. 按默认路径安装到 `C:\lazarus`；如果使用其他目录，后面命令中的 `C:\lazarus\lazbuild.exe` 需要改成实际路径。
+2. 按默认路径安装到 `<Lazarus>`；如果使用其他目录，后面命令中的 `<Lazarus>\lazbuild.exe` 需要改成实际路径。
 3. 安装完成后验证：
 
 ```bat
-C:\lazarus\lazbuild.exe --version
+<Lazarus>\lazbuild.exe --version
 ```
 
 ### 1.2 Delphi 与 MSBuild 下载安装
@@ -43,7 +43,7 @@ C:\lazarus\lazbuild.exe --version
 2. 确认 Delphi 的 `rsvars.bat` 存在。默认版本路径示例：
 
 ```bat
-dir "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+dir "<ProgramFiles>\Embarcadero\Studio\37.0\bin\rsvars.bat"
 ```
 
    如果你的 Delphi 安装在其他版本目录，把后面命令中的 `37.0` 目录改成实际安装目录。
@@ -69,32 +69,32 @@ msbuild -version
 打开 `cmd.exe`，从仓库根目录开始，一行一行执行：
 
 ```bat
-cd /d D:\git\Z-PasMake
-if not exist C:\Temp\Z-PasMake\cli\units mkdir C:\Temp\Z-PasMake\cli\units
-if not exist C:\Temp\Z-PasMake\gui\units mkdir C:\Temp\Z-PasMake\gui\units
-if not exist C:\Temp\Z-PasMake\bin mkdir C:\Temp\Z-PasMake\bin
-C:\lazarus\lazbuild.exe cli\pmmake.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\cli\units --opt=-FEC:\Temp\Z-PasMake\bin
-C:\lazarus\lazbuild.exe gui\pmmake_gui.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\gui\units --opt=-FEC:\Temp\Z-PasMake\bin
-dir C:\Temp\Z-PasMake\bin
+cd /d <repos>\Z-PasMake
+if not exist <temp>\Z-PasMake\cli\units mkdir <temp>\Z-PasMake\cli\units
+if not exist <temp>\Z-PasMake\gui\units mkdir <temp>\Z-PasMake\gui\units
+if not exist <temp>\Z-PasMake\bin mkdir <temp>\Z-PasMake\bin
+<Lazarus>\lazbuild.exe cli\pmmake.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\cli\units --opt=-FEC:\Temp\Z-PasMake\bin
+<Lazarus>\lazbuild.exe gui\pmmake_gui.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\gui\units --opt=-FEC:\Temp\Z-PasMake\bin
+dir <temp>\Z-PasMake\bin
 ```
 
 执行完成后应看到：
 
-- `C:\Temp\Z-PasMake\bin\pmmake.exe`
-- `C:\Temp\Z-PasMake\bin\pmmake_gui.exe`
+- `<temp>\Z-PasMake\bin\pmmake.exe`
+- `<temp>\Z-PasMake\bin\pmmake_gui.exe`
 
-如果 Lazarus 不在 `C:\lazarus`，把两条 `lazbuild.exe` 命令开头的路径改成实际路径。
+如果 Lazarus 不在 `<Lazarus>`，把两条 `lazbuild.exe` 命令开头的路径改成实际路径。
 
 ### 3.1 用 Delphi 编译命令行版（可选）
 
 如果已安装 Delphi 和 MSBuild，继续逐行执行：
 
 ```bat
-if not exist C:\Temp\Z-PasMake\delphi\dcu mkdir C:\Temp\Z-PasMake\delphi\dcu
-if not exist C:\Temp\Z-PasMake\bin\delphi mkdir C:\Temp\Z-PasMake\bin\delphi
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
-msbuild cli\pmmake.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=C:\Temp\Z-PasMake\delphi\dcu /p:DCC_ExeOutput=C:\Temp\Z-PasMake\bin\delphi /nologo /v:minimal
-dir C:\Temp\Z-PasMake\bin\delphi
+if not exist <temp>\Z-PasMake\delphi\dcu mkdir <temp>\Z-PasMake\delphi\dcu
+if not exist <temp>\Z-PasMake\bin\delphi mkdir <temp>\Z-PasMake\bin\delphi
+call "<ProgramFiles>\Embarcadero\Studio\37.0\bin\rsvars.bat"
+msbuild cli\pmmake.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=<temp>\Z-PasMake\delphi\dcu /p:DCC_ExeOutput=<temp>\Z-PasMake\bin\delphi /nologo /v:minimal
+dir <temp>\Z-PasMake\bin\delphi
 ```
 
 如果第 4 行提示找不到 `msbuild`，先执行：
@@ -106,14 +106,14 @@ where msbuild
 找不到时，把命令中的 `msbuild` 换成实际 `MSBuild.exe` 完整路径，例如：
 
 ```bat
-"C:\Program Files\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe" cli\pmmake.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=C:\Temp\Z-PasMake\delphi\dcu /p:DCC_ExeOutput=C:\Temp\Z-PasMake\bin\delphi /nologo /v:minimal
+"<ProgramFiles>\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe" cli\pmmake.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=<temp>\Z-PasMake\delphi\dcu /p:DCC_ExeOutput=<temp>\Z-PasMake\bin\delphi /nologo /v:minimal
 ```
 
 ## 4. 检查工具与环境（逐行执行）
 
 ```bat
-cd /d D:\git\Z-PasMake
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-PasMake
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 "%PM%" --doctor
 ```
 
@@ -124,8 +124,8 @@ set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
 ### 5.1 重新生成仓库自带工程文件
 
 ```bat
-cd /d D:\git\Z-PasMake
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-PasMake
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 "%PM%" pmmake.pms --dry-run
 "%PM%" pmmake.pms
 ```
@@ -141,8 +141,8 @@ set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
 规则：`.pms` 脚本中 `source` 写 `.lpr` 就生成同目录的 `.lpi`，写 `.dpr` 就生成同目录的 `.dproj`；两者可以写在同一个脚本的 `source` 列表中。把下面的 `scripts\myapp.pms` 换成你的脚本路径：
 
 ```bat
-cd /d D:\git\Z-PasMake
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-PasMake
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 "%PM%" scripts\myapp.pms --dry-run
 "%PM%" scripts\myapp.pms
 ```
@@ -162,8 +162,8 @@ set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
 ### 5.3 示例逐行生成
 
 ```bat
-cd /d D:\git\Z-PasMake
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-PasMake
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 "%PM%" examples\hello\script\hello.pms --dry-run
 "%PM%" examples\hello\script\hello.pms
 "%PM%" examples\lclapp\script\lclapp.pms
@@ -194,7 +194,7 @@ set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
 
 | 现象 | 原因与处理 |
 |---|---|
-| 找不到 `lazbuild.exe` | 未安装 Lazarus，或安装目录不是 `C:\lazarus`；修改命令中的路径或把 Lazarus 加入 `PATH`。 |
+| 找不到 `lazbuild.exe` | 未安装 Lazarus，或安装目录不是 `<Lazarus>`；修改命令中的路径或把 Lazarus 加入 `PATH`。 |
 | 找不到 `rsvars.bat` | Delphi 未安装，或版本目录不是 `37.0`；修改 `call` 命令中的实际安装路径。 |
 | 找不到 `msbuild` | 未安装 MSBuild，或不在 `PATH`；安装 Visual Studio Build Tools，或使用 `MSBuild.exe` 完整路径。 |
 | `Cannot find unit ...` | 脚本缺少 `unitpath`；本仓库脚本应使用 `unitpath = '${zlib}';`（或指向 `src`）；Delphi 工程还应设置 `emitpaths = on`。 |

@@ -83,11 +83,11 @@ set zlib = '..\..\src';
 ```
 
 FPC refuses a **drive root** as a unit path (`-FuX:\` produces
-`Path "X:\" not found`), so when the library really is a drive root, give the
+`Path "<core-lib>" not found`), so when the library really is a drive root, give the
 pack a local link and point the override at it:
 
 ```
-mklink /D lib X:\          (run inside examples\pack)
+mklink /D lib <core-lib>\          (run inside examples\pack)
 set zlib = 'lib';
 ```
 

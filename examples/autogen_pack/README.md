@@ -14,16 +14,16 @@ This pack exists to exercise `pmmake`'s **`discover`** pass:
 ## One command
 
 Build `pmmake.exe` first as described in [BUILD.md](../../BUILD.md) (default output:
-`C:\Temp\Z-PasMake\bin\pmmake.exe`), then run from the repository root:
+`<temp>\Z-PasMake\bin\pmmake.exe`), then run from the repository root:
 
 ```powershell
-C:\Temp\Z-PasMake\bin\pmmake.exe examples\autogen_pack\autogen.pms --build --mode=Release
+<temp>\Z-PasMake\bin\pmmake.exe examples\autogen_pack\autogen.pms --build --mode=Release
 ```
 
 Preview what would be generated without writing anything:
 
 ```powershell
-C:\Temp\Z-PasMake\bin\pmmake.exe examples\autogen_pack\autogen.pms --dry-run
+<temp>\Z-PasMake\bin\pmmake.exe examples\autogen_pack\autogen.pms --dry-run
 ```
 
 The generated `.lpi` / `.dproj` files appear next to each main source under

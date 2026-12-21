@@ -27,7 +27,7 @@
 
 ```bat
 rem 1) 先按 BUILD.md 第 3 节编译出 pmmake.exe，然后设置路径
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 
 rem 2) 检查本机工具链
 "%PM%" --doctor
@@ -57,11 +57,11 @@ builds=2 buildfailed=0
 
 完整环境要求、官方下载地址、依赖说明与逐行命令见[构建文档](BUILD.md)。
 
-构建完成后，CLI/GUI 位于 `C:\Temp\Z-PasMake\bin\`，接下来使用：
+构建完成后，CLI/GUI 位于 `<temp>\Z-PasMake\bin\`，接下来使用：
 
 ```bat
-cd /d D:\git\Z-PasMake
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-PasMake
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 "%PM%" --doctor
 "%PM%" pmmake.pms
 ```
@@ -74,7 +74,7 @@ set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
 
 ```bat
 %PM% --doctor
-%PM% --doctor --report=C:\Temp\pmmake-doctor.txt
+%PM% --doctor --report=<temp>\pmmake-doctor.txt
 ```
 
 实测输出示例：
@@ -181,11 +181,11 @@ pmmake 解析脚本时自动探测基础库根目录（包含 `PM.Define.inc` �
 因此脚本里写 `unitpath = '${zlib}';` 即可在两种布局下通用：
 
 - 发布仓库：`<repo>\examples\...` → 向上命中 `<repo>\src\PM.Define.inc` → 取 `<repo>\src`。
-- 作者工作树：`D:\CoreLibrary\pascal_make_tool\examples\...` → 向上命中 `D:\CoreLibrary\Z.Define.inc` → 取 `D:\CoreLibrary`（旧布局兼容）。
+- 作者工作树：`<core-lib>\pascal_make_tool\examples\...` → 向上命中 `<core-lib>\Z.Define.inc` → 取 `<core-lib>`（旧布局兼容）。
 
 需要指向别处时显式覆盖：`set zlib = '..\third_party\zlib';`。
 
-注意：FPC 不接受盘符根目录作为 unit path（`-FuX:\` 会报 `Path "X:\" not found`），请指向具体子目录或链接目录。
+注意：FPC 不接受盘符根目录作为 unit path（`-FuX:\` 会报 `Path "<core-lib>" not found`），请指向具体子目录或链接目录。
 
 ### 5.4 defaults 与继承
 
@@ -268,7 +268,7 @@ pmmake --help
 ## 8. 图形界面（pmmake_gui.exe）
 
 ```bat
-C:\Temp\Z-PasMake\bin\pmmake_gui.exe
+<temp>\Z-PasMake\bin\pmmake_gui.exe
 ```
 
 窗口是真正的 LCL 窗体（`gui\PM.UI.Main.lfm` + `PM.UI.Main.pas`，所有控件带 `Anchors`，缩放窗口时自动重排）：
@@ -283,8 +283,8 @@ C:\Temp\Z-PasMake\bin\pmmake_gui.exe
 无人值守（自动化验证/截图自检）：
 
 ```bat
-pmmake_gui.exe --doctor --shot=C:\Temp\gui_doctor.bmp
-pmmake_gui.exe --preview --generate=examples\pack\pack.pms --shot=C:\Temp\gui_gen.bmp
+pmmake_gui.exe --doctor --shot=<temp>\gui_doctor.bmp
+pmmake_gui.exe --preview --generate=examples\pack\pack.pms --shot=<temp>\gui_gen.bmp
 pmmake_gui.exe --generate=examples\pack\pack.pms --build --mode=Release --ignore-env
 ```
 
@@ -304,7 +304,7 @@ pmmake_gui.exe --generate=examples\pack\pack.pms --build --mode=Release --ignore
 
 ## 9. 示例工程逐个跑
 
-先按[构建文档](BUILD.md)构建工具，然后设置 `set PM=C:\Temp\Z-PasMake\bin\pmmake.exe`。
+先按[构建文档](BUILD.md)构建工具，然后设置 `set PM=<temp>\Z-PasMake\bin\pmmake.exe`。
 
 | 示例 | 命令 | 生成 | 预期 |
 |---|---|---|---|
@@ -337,7 +337,7 @@ examples\pack\bin\delphi\pack_vcl.exe --auto --log=..\shots\vcl.log --shot=..\sh
 
 ## 10. 在自己的项目里使用
 
-1. **放置工具**：把 `pmmake.exe` 放到 `PATH` 或固定目录，例如 `C:\Temp\Z-PasMake\bin`。
+1. **放置工具**：把 `pmmake.exe` 放到 `PATH` 或固定目录，例如 `<temp>\Z-PasMake\bin`。
 2. **写脚本**：每个产品或每个目录一份 `.pms`，公共设置放 `common.pms` 用 `include` 引入。
 3. **分输出目录**：FPC 输出 `bin\`，Delphi 输出 `bin\delphi\`，中间目录每个工程独立。
 4. **Delphi 搜索路径**：
@@ -356,7 +356,7 @@ examples\pack\bin\delphi\pack_vcl.exe --auto --log=..\shots\vcl.log --shot=..\sh
 |---|---|
 | `pmmake` 拒绝生成 `.dproj` / `.lpi` | 本机缺少 Delphi 或 Lazarus。安装工具链，或临时加 `--ignore-env`（这只跳过检查，编译仍需要真实工具链）。 |
 | 命令行报找不到 `lazbuild.exe` / `MSBuild.exe` | 检查安装目录和 `PATH`；按[构建文档](BUILD.md)使用实际完整路径，或把工具目录加入 `PATH`。 |
-| `lazbuild` 报 `Path "X:\" not found` | FPC 不能搜索盘符根目录；把 `unitpath` 指向其下的真实子目录（或用目录链接）。 |
+| `lazbuild` 报 `Path "<core-lib>" not found` | FPC 不能搜索盘符根目录；把 `unitpath` 指向其下的真实子目录（或用目录链接）。 |
 | `msbuild` 报找不到 Z 单元 | `.dproj` 未写 `DCC_UnitSearchPath`。在脚本里给 Delphi 工程加 `emitpaths = on` 并重新生成。 |
 | `lazbuild` 找不到某个构建模式 | `.lpi` 里没有该模式；重新用脚本生成，或用 `--bm=Release` 对应脚本 `defaultmode = Release`。 |
 | 脚本报 `defaultmode "..." is not one of the declared modes` | `defaultmode` 必须是 `modes` 列表中存在的名字。 |
@@ -377,7 +377,7 @@ examples\pack\bin\delphi\pack_vcl.exe --auto --log=..\shots\vcl.log --shot=..\sh
 - **稳定幂等**：GUID 由工程路径推导；重复生成不改文件时间戳、不产生无意义 diff。
 - **最小改写**：修正已有工程文件时逐项替换，不整体重排，保留用户自定义内容。
 - **跨平台说明**：当前发布与实测环境为 Windows + Lazarus 4.8/FPC 3.2.2 + Delphi 37.0；源码中的路径分隔符已统一为平台分隔符（`PSep`），但 Linux/macOS 上的实际构建仍需自行验证。
-- **中间文件隔离**：所有编译中间文件与可执行文件应输出到独立目录（例如 `C:\Temp` 或各工程自己的 `build\`），不要写进公共目录。
+- **中间文件隔离**：所有编译中间文件与可执行文件应输出到独立目录（例如 `<temp>` 或各工程自己的 `build\`），不要写进公共目录。
 
 ---
 

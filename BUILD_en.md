@@ -23,11 +23,11 @@ This guide explains the environment, downloads, dependencies, and line-by-line c
 Installation steps:
 
 1. Download the Windows 64-bit Lazarus 4.8 installer from the official page (it includes FPC 3.2.2).
-2. Install to the default folder `C:\lazarus`; if you install elsewhere, replace `C:\lazarus\lazbuild.exe` in the commands below with your actual path.
+2. Install to the default folder `<Lazarus>`; if you install elsewhere, replace `<Lazarus>\lazbuild.exe` in the commands below with your actual path.
 3. Verify the installation:
 
 ```bat
-C:\lazarus\lazbuild.exe --version
+<Lazarus>\lazbuild.exe --version
 ```
 
 ### 1.2 Download and install Delphi and MSBuild
@@ -43,7 +43,7 @@ Installation steps:
 2. Confirm that Delphi's `rsvars.bat` exists. The default versioned path looks like:
 
 ```bat
-dir "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+dir "<ProgramFiles>\Embarcadero\Studio\37.0\bin\rsvars.bat"
 ```
 
    If your Delphi is installed under a different version folder, replace `37.0` in the commands below with the actual path.
@@ -69,32 +69,32 @@ msbuild -version
 Open `cmd.exe` and run the following from the repository root, one line at a time:
 
 ```bat
-cd /d D:\git\Z-PasMake
-if not exist C:\Temp\Z-PasMake\cli\units mkdir C:\Temp\Z-PasMake\cli\units
-if not exist C:\Temp\Z-PasMake\gui\units mkdir C:\Temp\Z-PasMake\gui\units
-if not exist C:\Temp\Z-PasMake\bin mkdir C:\Temp\Z-PasMake\bin
-C:\lazarus\lazbuild.exe cli\pmmake.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\cli\units --opt=-FEC:\Temp\Z-PasMake\bin
-C:\lazarus\lazbuild.exe gui\pmmake_gui.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\gui\units --opt=-FEC:\Temp\Z-PasMake\bin
-dir C:\Temp\Z-PasMake\bin
+cd /d <repos>\Z-PasMake
+if not exist <temp>\Z-PasMake\cli\units mkdir <temp>\Z-PasMake\cli\units
+if not exist <temp>\Z-PasMake\gui\units mkdir <temp>\Z-PasMake\gui\units
+if not exist <temp>\Z-PasMake\bin mkdir <temp>\Z-PasMake\bin
+<Lazarus>\lazbuild.exe cli\pmmake.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\cli\units --opt=-FEC:\Temp\Z-PasMake\bin
+<Lazarus>\lazbuild.exe gui\pmmake_gui.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\gui\units --opt=-FEC:\Temp\Z-PasMake\bin
+dir <temp>\Z-PasMake\bin
 ```
 
 When finished you should see:
 
-- `C:\Temp\Z-PasMake\bin\pmmake.exe`
-- `C:\Temp\Z-PasMake\bin\pmmake_gui.exe`
+- `<temp>\Z-PasMake\bin\pmmake.exe`
+- `<temp>\Z-PasMake\bin\pmmake_gui.exe`
 
-If Lazarus is not installed in `C:\lazarus`, change the path at the start of the two `lazbuild.exe` commands.
+If Lazarus is not installed in `<Lazarus>`, change the path at the start of the two `lazbuild.exe` commands.
 
 ### 3.1 Build the console version with Delphi (optional)
 
 If Delphi and MSBuild are installed, continue line by line:
 
 ```bat
-if not exist C:\Temp\Z-PasMake\delphi\dcu mkdir C:\Temp\Z-PasMake\delphi\dcu
-if not exist C:\Temp\Z-PasMake\bin\delphi mkdir C:\Temp\Z-PasMake\bin\delphi
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
-msbuild cli\pmmake.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=C:\Temp\Z-PasMake\delphi\dcu /p:DCC_ExeOutput=C:\Temp\Z-PasMake\bin\delphi /nologo /v:minimal
-dir C:\Temp\Z-PasMake\bin\delphi
+if not exist <temp>\Z-PasMake\delphi\dcu mkdir <temp>\Z-PasMake\delphi\dcu
+if not exist <temp>\Z-PasMake\bin\delphi mkdir <temp>\Z-PasMake\bin\delphi
+call "<ProgramFiles>\Embarcadero\Studio\37.0\bin\rsvars.bat"
+msbuild cli\pmmake.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=<temp>\Z-PasMake\delphi\dcu /p:DCC_ExeOutput=<temp>\Z-PasMake\bin\delphi /nologo /v:minimal
+dir <temp>\Z-PasMake\bin\delphi
 ```
 
 If line 4 reports that `msbuild` cannot be found, run:
@@ -106,14 +106,14 @@ where msbuild
 If it is still not found, replace `msbuild` with the full `MSBuild.exe` path, for example:
 
 ```bat
-"C:\Program Files\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe" cli\pmmake.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=C:\Temp\Z-PasMake\delphi\dcu /p:DCC_ExeOutput=C:\Temp\Z-PasMake\bin\delphi /nologo /v:minimal
+"<ProgramFiles>\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe" cli\pmmake.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=<temp>\Z-PasMake\delphi\dcu /p:DCC_ExeOutput=<temp>\Z-PasMake\bin\delphi /nologo /v:minimal
 ```
 
 ## 4. Check tools and environment (line by line)
 
 ```bat
-cd /d D:\git\Z-PasMake
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-PasMake
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 "%PM%" --doctor
 ```
 
@@ -124,8 +124,8 @@ The report should mark installed toolchains as `READY`. With both Lazarus and De
 ### 5.1 Regenerate the shipped project files
 
 ```bat
-cd /d D:\git\Z-PasMake
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-PasMake
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 "%PM%" pmmake.pms --dry-run
 "%PM%" pmmake.pms
 ```
@@ -141,8 +141,8 @@ The second command previews what would be written without changing files; the th
 Rule: in a `.pms` script, a `.lpr` entry in `source` produces a `.lpi` beside it, and a `.dpr` entry produces a `.dproj` beside it; both can appear in the same `source` list. Replace `scripts\myapp.pms` with your script path:
 
 ```bat
-cd /d D:\git\Z-PasMake
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-PasMake
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 "%PM%" scripts\myapp.pms --dry-run
 "%PM%" scripts\myapp.pms
 ```
@@ -162,8 +162,8 @@ Generate and compile immediately (requires the matching compiler toolchain):
 ### 5.3 Generate the examples line by line
 
 ```bat
-cd /d D:\git\Z-PasMake
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-PasMake
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 "%PM%" examples\hello\script\hello.pms --dry-run
 "%PM%" examples\hello\script\hello.pms
 "%PM%" examples\lclapp\script\lclapp.pms
@@ -194,7 +194,7 @@ Stop after the generation commands succeed. Hand the generated `.lpi` / `.dproj`
 
 | Symptom | Cause and fix |
 |---|---|
-| `lazbuild.exe` not found | Lazarus is not installed, or it is not under `C:\lazarus`; adjust the path in the command or add Lazarus to `PATH`. |
+| `lazbuild.exe` not found | Lazarus is not installed, or it is not under `<Lazarus>`; adjust the path in the command or add Lazarus to `PATH`. |
 | `rsvars.bat` not found | Delphi is not installed, or the version folder is not `37.0`; adjust the path in the `call` command. |
 | `msbuild` not found | MSBuild is missing or not on `PATH`; install Visual Studio Build Tools or use the full `MSBuild.exe` path. |
 | `Cannot find unit ...` | The script is missing `unitpath`; repository scripts should use `unitpath = '${zlib}';` (or point to `src`); Delphi projects should also set `emitpaths = on`. |

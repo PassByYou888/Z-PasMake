@@ -54,13 +54,13 @@ See [BUILD_en.md](BUILD_en.md) for official download links, installation steps, 
 See [BUILD_en.md](BUILD_en.md) for the full guide. Core commands:
 
 ```bat
-cd /d D:\git\Z-PasMake
-if not exist C:\Temp\Z-PasMake\cli\units mkdir C:\Temp\Z-PasMake\cli\units
-if not exist C:\Temp\Z-PasMake\gui\units mkdir C:\Temp\Z-PasMake\gui\units
-if not exist C:\Temp\Z-PasMake\bin mkdir C:\Temp\Z-PasMake\bin
-C:\lazarus\lazbuild.exe cli\pmmake.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\cli\units --opt=-FEC:\Temp\Z-PasMake\bin
-C:\lazarus\lazbuild.exe gui\pmmake_gui.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\gui\units --opt=-FEC:\Temp\Z-PasMake\bin
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-PasMake
+if not exist <temp>\Z-PasMake\cli\units mkdir <temp>\Z-PasMake\cli\units
+if not exist <temp>\Z-PasMake\gui\units mkdir <temp>\Z-PasMake\gui\units
+if not exist <temp>\Z-PasMake\bin mkdir <temp>\Z-PasMake\bin
+<Lazarus>\lazbuild.exe cli\pmmake.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\cli\units --opt=-FEC:\Temp\Z-PasMake\bin
+<Lazarus>\lazbuild.exe gui\pmmake_gui.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\gui\units --opt=-FEC:\Temp\Z-PasMake\bin
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 "%PM%" pmmake.pms
 ```
 
@@ -115,13 +115,13 @@ Exit codes: `0` = every project file was written (and every requested build
 succeeded); `1` = at least one failure; `2` = usage error.  `--doctor` exits `0`
 when at least one toolchain is usable.
 
-Typical runs (set `set PM=C:\Temp\Z-PasMake\bin\pmmake.exe` first):
+Typical runs (set `set PM=<temp>\Z-PasMake\bin\pmmake.exe` first):
 
 ```bat
 %PM% pmmake.pms --verbose
 %PM% pmmake.pms --build --mode=Release
 %PM% --doctor
-%PM% --build-tree=examples\pack --mode=Release --jobs=4 --log-dir=C:\Temp\Z-PasMake\logs
+%PM% --build-tree=examples\pack --mode=Release --jobs=4 --log-dir=<temp>\Z-PasMake\logs
 ```
 
 Output of a normal run is a one-line summary:
@@ -282,10 +282,10 @@ rewritten and is counted as `kept`.
 
 ## Examples
 
-Every example folder has its own script(s) and README where useful.  Build pmmake as described in [BUILD_en.md](BUILD_en.md) and set `set PM=C:\Temp\Z-PasMake\bin\pmmake.exe` first; then run from the repository root:
+Every example folder has its own script(s) and README where useful.  Build pmmake as described in [BUILD_en.md](BUILD_en.md) and set `set PM=<temp>\Z-PasMake\bin\pmmake.exe` first; then run from the repository root:
 
 ```bat
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 %PM% examples\hello\script\hello.pms --build --mode=Release
 %PM% examples\lclapp\script\lclapp.pms --build --mode=Release
 %PM% examples\vclapp\script\vclapp.pms --build --mode=Release

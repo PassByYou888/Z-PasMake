@@ -27,7 +27,7 @@ Prerequisites: Windows; Lazarus 4.x (with FPC 3.2.2) and/or Delphi (with msbuild
 
 ```bat
 rem 1) Build pmmake.exe as described in BUILD_en.md, then set the path
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 
 rem 2) Check the local toolchain
 "%PM%" --doctor
@@ -57,11 +57,11 @@ The two programs print `lazarus build ok, tokens=15 from hello_util` and `delphi
 
 See [BUILD_en.md](BUILD_en.md) for the full environment requirements, official download links, dependencies, and line-by-line commands.
 
-After building, the CLI and GUI are in `C:\Temp\Z-PasMake\bin\`:
+After building, the CLI and GUI are in `<temp>\Z-PasMake\bin\`:
 
 ```bat
-cd /d D:\git\Z-PasMake
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-PasMake
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 "%PM%" --doctor
 "%PM%" pmmake.pms
 ```
@@ -74,7 +74,7 @@ set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
 
 ```bat
 %PM% --doctor
-%PM% --doctor --report=C:\Temp\pmmake-doctor.txt
+%PM% --doctor --report=<temp>\pmmake-doctor.txt
 ```
 
 Verified output sample:
@@ -181,11 +181,11 @@ When parsing a script, pmmake detects the runtime library root (the directory th
 So `unitpath = '${zlib}';` works in both layouts:
 
 - Published repository: `<repo>\examples\...` walks up to `<repo>\src\PM.Define.inc` → `<repo>\src`.
-- Authoring tree: `D:\CoreLibrary\pascal_make_tool\examples\...` walks up to `D:\CoreLibrary\Z.Define.inc` → `D:\CoreLibrary` (legacy layout compatible).
+- Authoring tree: `<core-lib>\pascal_make_tool\examples\...` walks up to `<core-lib>\Z.Define.inc` → `<core-lib>` (legacy layout compatible).
 
 Override explicitly when the library lives elsewhere: `set zlib = '..\third_party\zlib';`.
 
-Note: FPC rejects a drive root as a unit path (`-FuX:\` fails with `Path "X:\" not found`); point at a real subdirectory or a directory link.
+Note: FPC rejects a drive root as a unit path (`-FuX:\` fails with `Path "<core-lib>" not found`); point at a real subdirectory or a directory link.
 
 ### 5.4 defaults and inheritance
 
@@ -268,7 +268,7 @@ Script plus tree build:
 ## 8. GUI (pmmake_gui.exe)
 
 ```bat
-C:\Temp\Z-PasMake\bin\pmmake_gui.exe
+<temp>\Z-PasMake\bin\pmmake_gui.exe
 ```
 
 A real LCL form (`gui\PM.UI.Main.lfm` + `PM.UI.Main.pas`; every control has `Anchors` so resizing the window reflows the layout):
@@ -283,8 +283,8 @@ A real LCL form (`gui\PM.UI.Main.lfm` + `PM.UI.Main.pas`; every control has `Anc
 Unattended use (automated verification / screenshot self-test):
 
 ```bat
-pmmake_gui.exe --doctor --shot=C:\Temp\gui_doctor.bmp
-pmmake_gui.exe --preview --generate=examples\pack\pack.pms --shot=C:\Temp\gui_gen.bmp
+pmmake_gui.exe --doctor --shot=<temp>\gui_doctor.bmp
+pmmake_gui.exe --preview --generate=examples\pack\pack.pms --shot=<temp>\gui_gen.bmp
 pmmake_gui.exe --generate=examples\pack\pack.pms --build --mode=Release --ignore-env
 ```
 
@@ -304,7 +304,7 @@ pmmake_gui.exe --generate=examples\pack\pack.pms --build --mode=Release --ignore
 
 ## 9. Running the examples
 
-Build pmmake first as described in [BUILD_en.md](BUILD_en.md), then set `set PM=C:\Temp\Z-PasMake\bin\pmmake.exe`.
+Build pmmake first as described in [BUILD_en.md](BUILD_en.md), then set `set PM=<temp>\Z-PasMake\bin\pmmake.exe`.
 
 | Example | Command | Generates | Expected |
 |---|---|---|---|
@@ -337,7 +337,7 @@ examples\pack\bin\delphi\pack_vcl.exe --auto --log=..\shots\vcl.log --shot=..\sh
 
 ## 10. Using pmmake in your own projects
 
-1. **Install the tool**: put `pmmake.exe` on `PATH` or in a fixed folder such as `C:\Temp\Z-PasMake\bin`.
+1. **Install the tool**: put `pmmake.exe` on `PATH` or in a fixed folder such as `<temp>\Z-PasMake\bin`.
 2. **Write scripts**: one `.pms` per product or directory; put shared settings in `common.pms` and pull it in with `include`.
 3. **Separate output folders**: FPC → `bin\`, Delphi → `bin\delphi\`; one intermediate folder per project.
 4. **Delphi search path**: keep `emitpaths = auto` if you rely on the IDE global library path; set `emitpaths = on` for clean machines and CI so the `.dproj` is self-contained with relative `unitpath`.
@@ -354,7 +354,7 @@ examples\pack\bin\delphi\pack_vcl.exe --auto --log=..\shots\vcl.log --shot=..\sh
 |---|---|
 | pmmake refuses to write `.dproj` / `.lpi` | Delphi or Lazarus is missing on this machine. Install the toolchain, or pass `--ignore-env` temporarily (this only skips the check; building still needs a real toolchain). |
 | The command line cannot find `lazbuild.exe` / `MSBuild.exe` | Check the install path and `PATH`; use the explicit paths from [BUILD_en.md](BUILD_en.md), or add the tool folder to `PATH`. |
-| `lazbuild` reports `Path "X:\" not found` | FPC cannot search a drive root; point `unitpath` at a real subdirectory (or a directory link). |
+| `lazbuild` reports `Path "<core-lib>" not found` | FPC cannot search a drive root; point `unitpath` at a real subdirectory (or a directory link). |
 | `msbuild` cannot find Z units | The `.dproj` has no `DCC_UnitSearchPath`. Add `emitpaths = on` to the Delphi project and regenerate. |
 | `lazbuild` cannot find a build mode | The `.lpi` does not declare that mode; regenerate from the script, or use `--bm=Release` matching `defaultmode = Release`. |
 | Script error `defaultmode "..." is not one of the declared modes` | `defaultmode` must name an entry of `modes`. |
@@ -375,7 +375,7 @@ When something looks wrong, leave diagnostics first: run with `--verbose`, `--dr
 - **Stable and idempotent**: GUIDs derive from the project path; repeated generation does not touch timestamps or create meaningless diffs.
 - **Minimal rewriting**: existing project files are corrected field by field, never reformatted, preserving user customisations.
 - **Cross-platform status**: released and verified on Windows with Lazarus 4.8 / FPC 3.2.2 and Delphi 37.0. Path separators in the sources use the platform separator (`PSep`), but actual Linux / macOS builds have not been verified yet.
-- **Isolated intermediates**: all compiler intermediates and executables should go to dedicated folders (e.g. `C:\Temp` or each project's own `build\`), never shared folders.
+- **Isolated intermediates**: all compiler intermediates and executables should go to dedicated folders (e.g. `<temp>` or each project's own `build\`), never shared folders.
 
 ---
 
