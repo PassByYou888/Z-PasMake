@@ -74,6 +74,7 @@ pmmake <script> [--dry-run] [--dump] [--build [--mode=NAME] [--rebuild]]
 pmmake --doctor [--report=<file>]
 pmmake --build-tree=<dir> [--jobs=N] [--mode=NAME] [--rebuild]
                 [--target=lpi|dproj|both] [--depth=N] [--log-dir=<dir>]
+pmmake --tester=<dir> [--target=lpi|dproj|both] [--mode=NAME] [--tester-keep]
 ```
 
 **`--dry-run`**: Meaning: Parse the script and report what would be written; write nothing.
@@ -100,11 +101,15 @@ pmmake --build-tree=<dir> [--jobs=N] [--mode=NAME] [--rebuild]
 
 **`--jobs=N`**: Meaning: With `--build-tree`: number of parallel jobs (1..64, default = CPU count).
 
-**`--target=lpi|dproj|both`**: Meaning: With `--build-tree`: restrict the kind of project built.
+**`--target=lpi|dproj|both`**: Meaning: With `--build-tree` or `--tester`: restrict the kind of project processed.
 
 **`--depth=N`**: Meaning: With `--build-tree`: limit the directory walk depth.
 
 **`--log-dir=<dir>`**: Meaning: With `--build-tree`: keep one full log per project in `<dir>`.
+
+**`--tester=<dir>`**: Meaning: Silent compile-only verification: scan the directory for `.pas` / `.pp`, generate temporary tester projects, invoke Delphi / Lazarus compilers (compile only, never run), then remove the temporary files.
+
+**`--tester-keep`**: Meaning: With `--tester`: keep the temporary tester directory for inspection.
 
 **`--help`**: Meaning: Print usage.
 
@@ -129,8 +134,39 @@ Output of a normal run is a one-line summary:
 ```
 projects=3 dproj=1 lpi=2 failed=0 warnings=0
 builds=3 buildfailed=0
+testers=2 testerbuilds=2 testerbuildfailed=0   (only printed when testers are requested or built)
 corrected=0 kept=0            (only printed when a discover pass ran)
 ```
+
+### Compile-only testers (compile, never run)
+
+To check whether a library or unit set compiles with both compilers, pmmake can generate a tester project:
+
+- Delphi: `tester.dpr` + `tester.dproj`
+- Lazarus / FPC: `tester.lpr` + `tester.lpi`
+
+The tester source is a console program whose `uses` clause names every registered unit of the project. pmmake only invokes the compiler; it **never runs** the generated executable.
+
+**Mode 1: explicit generation from the script.** Put this in a `project` or `defaults` block:
+
+```
+project MyLib begin
+  kind      = console;
+  tester    = both;          // off | on | both | delphi | lazarus
+  unit      = 'src\MyUnit.pas';
+  unitpath  = 'src';
+end
+```
+
+`tester = on` / `auto` follows the project's existing compiler targets; `tester = both` / `all` generates both Delphi and Lazarus testers; `tester = delphi` (aliases `dpr`, `dproj`) generates Delphi only; `tester = lazarus` (aliases `lpr`, `lpi`, `fpc`) generates Lazarus only; the default is `off`. `testerdir = 'tester'` selects the output directory (resolved against the script) and `testername = 'mytest'` changes the base file name (default `tester`). A unit-only library with no `.dpr` / `.lpr` can use `unit` entries or `scan = on` together with `tester` to get a compile-only tester. With `--build`, the testers are compiled too, but still never run.
+
+**Mode 2: silent directory verification.**
+
+```bat
+pmmake --tester=src --target=both --mode=Release
+```
+
+pmmake scans the given directory for `.pas` / `.pp`, generates testers in a temporary subdirectory, invokes the compilers and removes the temporary directory afterwards. `--target` accepts `lpi`, `dproj` or `both` (default `both`); `--tester-keep` keeps the temporary directory. No `.pms` script is required; a missing toolchain is reported as `skipped`, and the exit code is 0 when at least one target compiled and none failed.
 
 ---
 
@@ -264,6 +300,12 @@ being silently replaced by an empty string.
 **`dpi`**: Values: `96`, `120`, ...; Meaning: Design-time DPI written to `.lpi`.
 
 **`delphi` / `lazarus`**: Values: explicit source path; Meaning: Override the main source for one target.
+
+**`tester`**: Values: `off` (default), `on`, `auto`, `both`, `all`, `delphi`, `dpr`, `dproj`, `lazarus`, `lpr`, `lpi`, `fpc`; Meaning: Generate compile-only tester source and project files (never run). `on` / `auto` follows the project's targets (both for a unit-only library); `both` forces both Delphi and Lazarus testers.
+
+**`testerdir`**: Values: directory; Meaning: Where tester files are written (resolved against the script); default is beside the main source, or the script directory for a unit-only project.
+
+**`testername`**: Values: file name without path separators; Meaning: Base name of the tester files, default `tester`, yielding `tester.dpr` / `tester.dproj` / `tester.lpr` / `tester.lpi`.
 
 ### `discover` options
 

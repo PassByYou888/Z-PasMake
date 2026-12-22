@@ -68,6 +68,7 @@ The PM runtime units in `src\` are part of the repository; no project file or sc
 - Build modes (`Debug`, `Release`, custom), per-mode optimization and debug info
 - Environment gate: refuses to write a `.dproj` without Delphi or an `.lpi` without Lazarus unless `--ignore-env`
 - `--build`, `--mode=NAME`, `--rebuild`, `--build-tree=<dir>` with `--jobs`, `--target`, `--depth`, `--log-dir`
+- Compile-only testers: script `tester = off|on|both|delphi|lazarus` plus `testerdir` / `testername` generates `tester.dpr`+`.dproj` and/or `tester.lpr`+`.lpi` whose `uses` clause covers all project units; `tester = on` follows project targets, `both` forces both compilers, unit-only libraries work without a main source. `--tester=<dir> [--target=lpi|dproj|both] [--tester-keep]` silently scans a folder, generates temporary testers, compiles them and cleans up; testers are never executed.
 - `--doctor` toolchain report (FPC, Lazarus, Delphi, dcc, msbuild) and `--report=<file>`
 - GUI (LCL form, anchors on every control) with Preview / Generate / Mode / Build after write / Dry run / Verbose log / Check tools / Copy report / Save report, plus unattended switches
 

@@ -207,6 +207,8 @@ Note: FPC rejects a drive root as a unit path (`-FuX:\` fails with `Path "<core-
 | `requires` / `packages` / `define` | Extra Lazarus packages / Delphi packages / conditional defines. |
 | `platforms` | Delphi targets `win32, win64` (both by default). |
 | `dpi` | Design-time DPI written to `.lpi`. |
+| `tester` | `off` (default) / `on` / `both` / `delphi` / `lazarus`: generate compile-only testers (`tester.dpr`+`.dproj` and/or `tester.lpr`+`.lpi`, never run). |
+| `testerdir` / `testername` | Tester output directory (relative to the script) / base file name (default `tester`). |
 
 Full attribute table: [README_en.md](README_en.md#project-attributes).
 
@@ -247,6 +249,7 @@ pmmake <script> [--dry-run] [--dump] [--build [--mode=NAME] [--rebuild]]
 pmmake --doctor [--report=<file>]
 pmmake --build-tree=<dir> [--jobs=N] [--mode=NAME] [--rebuild]
                 [--target=lpi|dproj|both] [--depth=N] [--log-dir=<dir>]
+pmmake --tester=<dir> [--target=lpi|dproj|both] [--mode=NAME] [--tester-keep]
 pmmake --help
 ```
 
@@ -254,7 +257,21 @@ pmmake --help
 - `--dump`: print the parsed project model (handy for checking variable expansion, e.g. `modes = Debug (default), Release`).
 - `--build`: compile each project right after writing; combine with `--mode=Release`, `--rebuild`.
 - `--build-tree=<dir>`: build every `.lpi` / `.dproj` below a directory without a script; add `--jobs=N` for parallelism, `--target` to restrict kinds, `--depth` to limit walk depth, `--log-dir` to save one full log per project.
+- `--tester=<dir>`: silent compile-only verification. Scan the directory for `.pas` / `.pp`, generate temporary testers, invoke Delphi / Lazarus compilers (compile only, never run) and remove the temporary files afterwards. `--target` restricts to `lpi` / `dproj` / `both`; `--tester-keep` keeps the temporary directory. No `.pms` script is required.
 - Exit codes: `0` success; `1` at least one write/build failure; `2` usage error.
+
+Explicit tester generation from a script (compile only, never run):
+
+```
+project MyLib begin
+  kind     = console;
+  tester   = both;       // off | on | both | delphi | lazarus
+  unit     = 'src\MyUnit.pas';
+  unitpath = 'src';
+end
+```
+
+A unit-only library needs no `.dpr` / `.lpr`: register `unit` entries or `scan = on` and set `tester`. `tester = on` follows the project's targets; `both` forces Delphi and Lazarus testers. With `--build` the testers are compiled too and still never run.
 
 Script plus tree build:
 

@@ -207,6 +207,8 @@ pmmake 解析脚本时自动探测基础库根目录（包含 `PM.Define.inc` �
 | `requires` / `packages` / `define` | 额外 Lazarus 包 / Delphi 包 / 条件定义。 |
 | `platforms` | Delphi 目标平台 `win32, win64`（默认两者）。 |
 | `dpi` | 写进 `.lpi` 的设计期 DPI。 |
+| `tester` | `off`（默认）/ `on` / `both` / `delphi` / `lazarus`：自动生成只编译不运行的 tester（`tester.dpr`+`.dproj` 与/或 `tester.lpr`+`.lpi`）。 |
+| `testerdir` / `testername` | tester 输出目录（相对脚本）/ tester 文件基名（默认 `tester`）。 |
 
 完整属性表见 [README.md](README.md#工程属性)。
 
@@ -247,6 +249,7 @@ pmmake <script> [--dry-run] [--dump] [--build [--mode=NAME] [--rebuild]]
 pmmake --doctor [--report=<file>]
 pmmake --build-tree=<dir> [--jobs=N] [--mode=NAME] [--rebuild]
                 [--target=lpi|dproj|both] [--depth=N] [--log-dir=<dir>]
+pmmake --tester=<dir> [--target=lpi|dproj|both] [--mode=NAME] [--tester-keep]
 pmmake --help
 ```
 
@@ -254,7 +257,21 @@ pmmake --help
 - `--dump`：打印解析后的工程模型（可用于检查变量展开结果，例如 `modes = Debug (default), Release`）。
 - `--build`：写完后逐个编译；配合 `--mode=Release`、`--rebuild`。
 - `--build-tree=<dir>`：不写脚本也能批量构建目录树下所有 `.lpi` / `.dproj`；可加 `--jobs=N` 并行、`--target` 限定种类、`--depth` 限制深度、`--log-dir` 保存单工程完整日志。
+- `--tester=<dir>`：静默编译验证。扫描指定目录下的 `.pas` / `.pp`，临时生成 tester，调用 Delphi / Lazarus 编译器（只编译，从不运行），结束后清理临时文件。`--target` 限制只测 `lpi` / `dproj` / `both`，`--tester-keep` 保留临时目录。不需要 `.pms` 脚本。
 - 退出码：`0` 成功；`1` 至少一个工程写入/构建失败；`2` 用法错误。
+
+脚本里显式生成 tester（只编译不运行）：
+
+```
+project MyLib begin
+  kind     = console;
+  tester   = both;       // off | on | both | delphi | lazarus
+  unit     = 'src\MyUnit.pas';
+  unitpath = 'src';
+end
+```
+
+纯单元库可以没有 `.dpr` / `.lpr`，只要登记了 `unit` 或开启 `scan = on` 并设置 `tester` 就能生成；`tester = on` 跟随工程已有目标，`both` 强制生成 Delphi 与 Lazarus 两套。配合 `--build` 时 tester 会被编译，仍不会运行。
 
 脚本 + 树构建组合：
 

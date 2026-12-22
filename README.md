@@ -66,6 +66,7 @@ pmmake <script> [--dry-run] [--dump] [--build [--mode=NAME] [--rebuild]]
 pmmake --doctor [--report=<file>]
 pmmake --build-tree=<dir> [--jobs=N] [--mode=NAME] [--rebuild]
                 [--target=lpi|dproj|both] [--depth=N] [--log-dir=<dir>]
+pmmake --tester=<dir> [--target=lpi|dproj|both] [--mode=NAME] [--tester-keep]
 ```
 
 **`--dry-run`**：含义：只解析脚本并报告将要写入什么，不写任何文件。
@@ -92,11 +93,15 @@ pmmake --build-tree=<dir> [--jobs=N] [--mode=NAME] [--rebuild]
 
 **`--jobs=N`**：含义：与 `--build-tree` 连用：并行任务数（1..64，默认等于 CPU 核数）。
 
-**`--target=lpi|dproj|both`**：含义：与 `--build-tree` 连用：限制只构建某类工程。
+**`--target=lpi|dproj|both`**：含义：与 `--build-tree` 或 `--tester` 连用：限制只处理某类工程。
 
 **`--depth=N`**：含义：与 `--build-tree` 连用：限制目录遍历深度。
 
 **`--log-dir=<dir>`**：含义：与 `--build-tree` 连用：为每个工程保留完整日志。
+
+**`--tester=<dir>`**：含义：静默编译验证模式：扫描目录下的 `.pas` / `.pp`，临时生成只用于编译的 tester 工程并调用 Delphi / Lazarus 编译器（只编译，从不运行），结束后自动清理临时文件。
+
+**`--tester-keep`**：含义：与 `--tester` 连用：保留临时 tester 目录用于排查。
 
 **`--help`**：含义：打印用法。
 
@@ -118,8 +123,39 @@ pmmake --build-tree=<dir> [--jobs=N] [--mode=NAME] [--rebuild]
 ```
 projects=3 dproj=1 lpi=2 failed=0 warnings=0
 builds=3 buildfailed=0
+testers=2 testerbuilds=2 testerbuildfailed=0   (仅在脚本请求 tester 或 --build 编译 tester 时打印)
 corrected=0 kept=0            (仅在执行了 discover 扫描后打印)
 ```
+
+### 编译检查 tester（只编译不运行）
+
+对于只想确认代码能否被编译器通过的库或单元集合，pmmake 可以自动生成 `tester` 工程：
+
+- Delphi：`tester.dpr` + `tester.dproj`
+- Lazarus / FPC：`tester.lpr` + `tester.lpi`
+
+tester 源码是一个 `uses` 工程全部已登记单元的 console 程序。pmmake 只调用编译器检查语法和依赖，**从不运行**生成的 exe。
+
+**方式一：脚本显式生成。** 在 `project` 或 `defaults` 里写：
+
+```
+project MyLib begin
+  kind      = console;
+  tester    = both;          // off | on | both | delphi | lazarus
+  unit      = 'src\MyUnit.pas';
+  unitpath  = 'src';
+end
+```
+
+`tester = on` / `auto` 跟随工程已有的编译器目标；`tester = both` / `all` 同时生成 Delphi 和 Lazarus 两套；`tester = delphi`（别名 `dpr`、`dproj`）只生成 Delphi 一套；`tester = lazarus`（别名 `lpr`、`lpi`、`fpc`）只生成 Lazarus 一套；默认 `off`。`testerdir = 'tester'` 可以指定 tester 文件所在目录（相对脚本解析），`testername = 'mytest'` 可以修改文件基名（默认 `tester`）。纯单元库工程即使没有 `.dpr` / `.lpr`，只要有 `unit` 列表或 `scan = on` 并开启 `tester`，也能生成 tester 并验证。配合 `--build` 时 tester 会被编译，但依然不会运行。
+
+**方式二：静默验证目录。**
+
+```bat
+pmmake --tester=src --target=both --mode=Release
+```
+
+pmmake 扫描指定目录下的 `.pas` / `.pp`，在临时子目录生成 tester、调用编译器，然后删除临时目录。`--target` 可选 `lpi`、`dproj` 或 `both`（默认 `both`）；`--tester-keep` 保留临时目录。该模式不需要 `.pms` 脚本；缺少的工具链会报告为 `skipped`，只要至少一个目标编译通过且没有失败就返回退出码 0。
 
 ---
 
@@ -246,6 +282,12 @@ end
 **`dpi`**：取值：`96`、`120` 等；含义：写进 `.lpi` 的设计期 DPI。
 
 **`delphi` / `lazarus`**：取值：显式源码路径；含义：覆盖某一目标的入口源码。
+
+**`tester`**：取值：`off`（默认）、`on`、`auto`、`both`、`all`、`delphi`、`dpr`、`dproj`、`lazarus`、`lpr`、`lpi`、`fpc`；含义：自动生成只编译不运行的 tester 源码和工程文件。`on` / `auto` 跟随工程已有目标（纯单元库无主源码时生成两套）；`both` 强制同时生成 Delphi 与 Lazarus 两套。
+
+**`testerdir`**：取值：目录；含义：tester 文件输出目录（相对脚本解析）；缺省写在主源码旁边，纯单元库工程缺省写在脚本目录。
+
+**`testername`**：取值：文件名（不含路径分隔符）；含义：tester 源文件基名，默认 `tester`，因此默认文件是 `tester.dpr` / `tester.dproj` / `tester.lpr` / `tester.lpi`。
 
 ### `discover` 选项
 
