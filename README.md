@@ -297,3 +297,20 @@ set PM=<temp>\Z-PasMake\bin\pmmake.exe
 `src/` 中包含以下第三方组件或历史来源（部分文件头在整理时被统一为 LaoZhang MIT，但不改变原权利归属）：`PM.Delphi.JsonDataObjects.pas`（JsonDataObjects，MIT，Copyright (c) 2015-2016 Andreas Hausladen）；`PM.MD5.pas` 及汇编（Peter Sawatzki / Maxim Masiutin 的公开工作，MPL-2.0 或 LGPL-3.0-or-later 双许可）；`PM.AES.pas`（历史来源注释：EldoS / Alexander Ionov）与 `PM.Int128.pas`（历史来源注释：eStreamSoftware/delphi-int128）；Blowfish 实现（mbed TLS 移植，Apache-2.0，ARM Limited）；Serpent 实现（官方参考实现移植，上游未附明确许可文本，列为残余风险）；Snappy 算法实现（Google Snappy，BSD-3-Clause）。第三方组件继续适用各自原许可，不应被表述为作者独家原创；商业分发前请核对并保留相应许可全文与归属声明。
 
 本仓库按“现状”提供，不附带任何专利或权利无瑕疵担保。
+
+---
+
+## 技术体系构成
+
+按项目源码文件归类：
+
+- 工具链与发布工具体系（S20）
+- 基础库体系（S01）
+
+## 代码量统计
+
+- 代码行（非空、非注释）：140,868 行
+- 物理行：182,661 行
+- 代码文件：180 个
+- 语言构成：Pascal 140,868 行（100.0%）
+- 统计口径：代码行为非空且非注释行，不统计二进制、窗体与工程描述文件。

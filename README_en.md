@@ -332,3 +332,20 @@ The original source, scripts, demos and documentation in this repository were wr
 `src/` contains the following third-party or historically attributed components (some file headers were normalised to LaoZhang MIT during packaging, which does not change the original ownership): `PM.Delphi.JsonDataObjects.pas` (JsonDataObjects, MIT, Copyright (c) 2015-2016 Andreas Hausladen); `PM.MD5.pas` and its assembly (public work of Peter Sawatzki / Maxim Masiutin, MPL-2.0 or LGPL-3.0-or-later dual license); `PM.AES.pas` (historical attribution: EldoS / Alexander Ionov) and `PM.Int128.pas` (historical attribution: eStreamSoftware/delphi-int128); the Blowfish implementation (mbed TLS port, Apache-2.0, ARM Limited); the Serpent implementation (official reference port; no explicit upstream license text attached, residual risk); and the Snappy algorithm implementation (Google Snappy, BSD-3-Clause). These components remain under their original licenses and should not be described as solely original to the repository author; verify and retain the applicable license texts and attributions before commercial redistribution.
 
 This project is provided "as is", without patent or title warranties.
+
+---
+
+## 技术体系构成
+
+按项目源码文件归类：
+
+- 工具链与发布工具体系（S20）
+- 基础库体系（S01）
+
+## 代码量统计
+
+- 代码行（非空、非注释）：140,868 行
+- 物理行：182,661 行
+- 代码文件：180 个
+- 语言构成：Pascal 140,868 行（100.0%）
+- 统计口径：代码行为非空且非注释行，不统计二进制、窗体与工程描述文件。
