@@ -1,6 +1,6 @@
 # Z-PasMake (pmmake)
 
-> **开发理念：以人类为中心，借助 AI 的力量。** 老张的所有项目都坚持这一原则：离开 AI 之后，人类仍然可以胜任并接手现有的开发。例如，你现在使用一个仓库的代码继续开发，可以完全脱离 AI，依靠源码、文档和常规工程流程独立完成；AI 只是加速开发的力量，不是接手项目的门槛。
+> **Development philosophy: human-centered, AI-assisted.** All of Lao Zhang's projects follow this principle: without AI, people can still competently take over and continue the existing development. For example, you can take a repository's code and carry on development completely independently of AI, relying on the source code, documentation and standard engineering workflows; AI is a force that accelerates development, not a barrier to taking over a project.
 
 > Languages: [中文 README](README.md) | [Build Guide (English)](BUILD_en.md) | [构建文档（中文）](BUILD.md) | [Usage Guide (English)](USAGE_en.md) | [使用指南（中文）](USAGE.md) | [LLM entry point](llm.txt)
 
@@ -337,31 +337,31 @@ This project is provided "as is", without patent or title warranties.
 
 ---
 
-## 技术体系构成
+## Technology Systems
 
-按项目源码文件归类：
+Classified by source files:
 
-- 工具链与发布工具体系（S20）
-- 基础库体系（S01）
+- Toolchain & Release Tools (S20)
+- Core Library (S01)
 
-## 代码量统计
+## Code Statistics
 
-- 代码行（非空、非注释）：140,868 行
-- 物理行：182,661 行
-- 代码文件：180 个
-- 语言构成：Pascal 140,868 行（100.0%）
-- 统计口径：代码行为非空且非注释行，不统计二进制、窗体与工程描述文件。
+- Code lines (non-empty, non-comment): 140,868
+- Physical lines: 182,661
+- Code files: 180
+- Language breakdown: Pascal 140,868 (100.0%)
+- Counting rules: code lines are non-empty, non-comment lines; binaries and form/project descriptor files are excluded.
 
 ---
 
-## AI 重生成成本假设估算
+## Hypothetical AI Regeneration Cost Estimate
 
-> 说明：本仓库代码不一定是全部由 AI 生成，很多可能由人工编写；以下仅为“如果本项目全部代码由 AI 从零重新生成”的假设性估算，不代表实际发生费用。价格按 2026 年 12 月 API 标价（1 美元 ≈ 7.1 元人民币）；假设白天工作（不使用 DeepSeek 夜间空闲折扣），按统计学估算，平均每个项目会失败 3 次以上；这里按 3 次失败保守计算（1 次成功 + 3 次失败重试，共 4 次尝试），每轮尝试按源码 token 的输入 5 倍、输出 2 倍计算，不含缓存与 Batch 折扣。
+> Note: This repository was not necessarily written entirely by AI; much of the code may be human-written. The figures below are only a hypothetical budget for regenerating the entire codebase with AI from scratch, not actual expenses. Based on December 2026 API list prices (1 USD ≈ 7.1 CNY), assuming daytime work (no DeepSeek off-peak discount) and, based on statistical estimates, an average of 3 or more failed attempts per project; here we conservatively assume 3 failures (1 success + 3 failed retries = 4 attempts in total), with 5x source tokens for input and 2x for output per attempt, excluding caching and Batch discounts.
 >
-> 所有项目都不是凭空造出来的，而是在反反复复的失败、跌倒与重试中不断尝试做出来的，这也是 AI 智能体开发项目的常态。在智能体与 AI 时代普及之前，作者经常推翻自己的设计与架构；每一次推翻都是一次进步，每一次推翻也都是从头再来。大家可以从 ZServer4D，以及从 ZNet 到 ZNetV2 等项目的演进中看到这种蛛丝马迹。
+> No project is conjured out of thin air: every project is built through repeated failures, setbacks, and retries, which is the normal way an AI agent develops software. Before agents and the AI era became mainstream, the author also frequently overturned his own designs and architectures; each overturn was a step forward, and each overturn meant starting over from scratch. Traces of this evolution can be seen in projects such as ZServer4D and in the path from ZNet to ZNetV2.
 
-- 源码规模：约 1,757,698 tokens（按 3.34 字符/token 抽样换算）
-- 假设 token 消耗：输入约 35,153,960 tokens、输出约 14,061,584 tokens
-- DeepSeek（deepseek-v4-pro 白天价）：约 ¥696（$98.03）
-- Claude（Claude Sonnet 5.5/5.6）：约 ¥1,498（$211）
-- GPT（GPT-6.2 Sol）：约 ¥1,498（$211）
+- Source size: about 1,757,698 tokens (estimated at 3.34 characters/token)
+- Estimated token consumption: about 35,153,960 input tokens, about 14,061,584 output tokens
+- DeepSeek (deepseek-v4-pro daytime): about ¥696 ($98.03)
+- Claude (Claude Sonnet 5.5/5.6): about ¥1,498 ($211)
+- GPT (GPT-6.2 Sol): about ¥1,498 ($211)
