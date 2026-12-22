@@ -41,7 +41,7 @@ uses
   SysUtils, Classes,
   PM.Core, PM.PascalStrings, PM.Status,
   PM.Common, PM.Model, PM.Parser, PM.Gen.DProj, PM.Gen.LPi, PM.Correct, PM.Toolchain,
-  PM.Build, PM.EnvReport;
+  PM.Build, PM.EnvReport, PM.Tester;
 
 type
   TPMMakeResult = record
@@ -56,6 +56,11 @@ type
       and existing files left untouched (correct already, or existing = keep). }
     Corrected: integer;
     Kept: integer;
+    { Compile-only testers: generated tester files, then separately counted
+      tester builds so a project build and a tester build never look alike. }
+    Testers: integer;
+    TesterBuilds: integer;
+    TesterBuildFailed: integer;
   end;
 
   TPMMakeEngine = class(TCore_Object)
@@ -74,11 +79,15 @@ type
     FIgnoreEnv: boolean;
     FCorrected: integer;
     FKept: integer;
+    FTesters: integer;
+    FTesterBuilds: integer;
+    FTesterBuildFailed: integer;
     function LoadScript(const scriptFile: TPMStr): TPMScript;
     function Tools: TPMToolchain;
     function NeedOf(target: TPMOutTarget): TPMEnvNeed;
     function GenerateProject(p: TPMProject; var wroteDProj, wroteLPi: boolean): boolean;
     procedure BuildOne(p: TPMProject; const projFile: TPMStr; target: TPMOutTarget);
+    procedure BuildTesterOne(p: TPMProject; const sourceFile, projFile: TPMStr; target: TPMOutTarget);
     function DoRun(const scriptFile: TPMStr; dry: boolean): TPMMakeResult;
   public
     constructor Create;
@@ -123,6 +132,9 @@ begin
   FIgnoreEnv := false;
   FCorrected := 0;
   FKept := 0;
+  FTesters := 0;
+  FTesterBuilds := 0;
+  FTesterBuildFailed := 0;
 end;
 
 destructor TPMMakeEngine.Destroy;
@@ -173,6 +185,7 @@ var
   written, onDisk, okToBuild: boolean;
   reason: TPMStr;
   edits: integer;
+  tres: TPMTesterResult;
 begin
   Result := true;
   wroteDProj := false;
@@ -323,6 +336,35 @@ begin
       if okToBuild and FBuild and (not FDryRun) then
         BuildOne(p, proj, t);
     end;
+
+  { Testers are generated after the normal project files.  A unit-only project
+    has no normal targets at all, so this loop is its whole output. }
+  for t := Low(TPMOutTarget) to High(TPMOutTarget) do
+    begin
+      if not (t in p.TesterTargets) then
+        continue;
+      if t = potDelphi then
+        ext := 'dproj'
+      else
+        ext := 'lpi';
+      if (not FDryRun) and (not FIgnoreEnv) and (not EnvReady(Tools, NeedOf(t))) then
+        begin
+          reason := EnvMissingReason(Tools, NeedOf(t));
+          FLog.Error('environment check failed for tester (.' + ext + ') (' +
+            p.Name + '): ' + reason);
+          FLog.Detail('run "pmmake --doctor" for the full report, or --ignore-env to generate anyway');
+          Result := false;
+          continue;
+        end;
+      if not GenerateTesterFiles(p, t, FLog, FDryRun, tres) then
+        begin
+          Result := false;
+          continue;
+        end;
+      inc(FTesters);
+      if FBuild and (not FDryRun) then
+        BuildTesterOne(p, tres.SourceFile, tres.ProjectFile, t);
+    end;
 end;
 
 procedure TPMMakeEngine.BuildOne(p: TPMProject; const projFile: TPMStr; target: TPMOutTarget);
@@ -343,6 +385,26 @@ begin
     end;
 end;
 
+procedure TPMMakeEngine.BuildTesterOne(p: TPMProject; const sourceFile, projFile: TPMStr;
+  target: TPMOutTarget);
+var
+  r: TPMBuildResult;
+begin
+  FBuilder.Toolchain := Tools;
+  FBuilder.Log := FLog;
+  FBuilder.Rebuild := FRebuild;
+  r := BuildGeneratedTester(FBuilder, p, target, sourceFile, projFile,
+    'build' + PSep + 'tester', FBuildMode, FLog);
+  if r.Ok then
+    inc(FTesterBuilds)
+  else
+    begin
+      inc(FTesterBuildFailed);
+      if FLog <> nil then
+        FLog.Error('tester build failed: ' + p.Name + ' (' + PDisplay(projFile) + ')');
+    end;
+end;
+
 function TPMMakeEngine.DoRun(const scriptFile: TPMStr; dry: boolean): TPMMakeResult;
 var
   script: TPMScript;
@@ -357,10 +419,16 @@ begin
   Result.BuildFailed := 0;
   Result.Corrected := 0;
   Result.Kept := 0;
+  Result.Testers := 0;
+  Result.TesterBuilds := 0;
+  Result.TesterBuildFailed := 0;
   FCorrected := 0;
   FKept := 0;
   FBuilds := 0;
   FBuildFailed := 0;
+  FTesters := 0;
+  FTesterBuilds := 0;
+  FTesterBuildFailed := 0;
   FDryRun := dry;
 
   FLog.Info('script: ' + scriptFile);
@@ -408,6 +476,9 @@ begin
       end;
     Result.Builds := FBuilds;
     Result.BuildFailed := FBuildFailed;
+    Result.Testers := FTesters;
+    Result.TesterBuilds := FTesterBuilds;
+    Result.TesterBuildFailed := FTesterBuildFailed;
     Result.Corrected := FCorrected;
     Result.Kept := FKept;
   finally
@@ -445,6 +516,7 @@ function TPMMakeEngine.Describe(script: TPMScript): TPMStr;
 var
   i, j: integer;
   p: TPMProject;
+  ot: TPMOutTarget;
   sb: TStringBuilder;
 
   procedure L(const s: TPMStr);
@@ -464,6 +536,10 @@ begin
           L('  delphi  -> ' + PDisplay(PSwapExt(p.DelphiSource, '.dproj')));
         if p.LazarusSource <> '' then
           L('  lazarus -> ' + PDisplay(PSwapExt(p.LazarusSource, '.lpi')));
+        for ot := Low(TPMOutTarget) to High(TPMOutTarget) do
+          if ot in p.TesterTargets then
+            L('  tester   -> ' + PDisplay(p.TesterSourceFor(ot)) + ' + ' +
+              PDisplay(p.TesterProjectFor(ot)));
         if p.OutputDir <> '' then
           L('  output   = ' + PDisplay(p.OutputDir));
         if p.IntDir <> '' then

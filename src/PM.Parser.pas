@@ -1173,6 +1173,8 @@ var
   list: TStringList;
   i: integer;
   ok: boolean;
+  tm: TPMTesterMode;
+  sawOff, sawAuto, wantD, wantL: boolean;
 
   { Every single-valued attribute goes through here so that the "wrong number
     of values" message is produced in one place. }
@@ -1414,6 +1416,71 @@ begin
             else
               Fail('apptype must be console or gui');
           end
+        else if key = 'tester' then
+          begin
+            { tester = off | on | both | delphi | lazarus
+              on/auto follows the project's own compiler targets; both forces a
+              Delphi and a Lazarus/FPC tester even for a unit-only project. }
+            sawOff := false;
+            sawAuto := false;
+            wantD := false;
+            wantL := false;
+            for i := 0 to list.Count - 1 do
+              begin
+                v := LowerCase(Trim(Unquote(list[i])));
+                if (v = 'off') or (v = 'none') or (v = 'no') or (v = 'false') then
+                  sawOff := true
+                else if (v = 'on') or (v = 'auto') or (v = 'yes') or (v = 'true') then
+                  sawAuto := true
+                else if (v = 'delphi') or (v = 'dpr') or (v = 'dproj') then
+                  wantD := true
+                else if (v = 'lazarus') or (v = 'lpr') or (v = 'lpi') or (v = 'fpc') then
+                  wantL := true
+                else if (v = 'both') or (v = 'all') then
+                  begin
+                    wantD := true;
+                    wantL := true;
+                  end
+                else
+                  Fail('tester values must be off, on, auto, both, delphi or lazarus');
+              end;
+            if sawOff and (sawAuto or wantD or wantL) then
+              Fail('tester: off cannot be combined with other values');
+            if sawAuto and (wantD or wantL) then
+              Fail('tester: on/auto cannot be combined with delphi/lazarus/both');
+            if sawOff then
+              tm := ptmOff
+            else if sawAuto then
+              tm := ptmAuto
+            else if wantD and wantL then
+              tm := ptmBoth
+            else if wantD then
+              tm := ptmDelphi
+            else if wantL then
+              tm := ptmLazarus
+            else
+              Fail('tester needs at least one value: off, on, both, delphi or lazarus');
+            p.Testers := tm;
+          end
+        else if (key = 'testerdir') or (key = 'tester-dir') then
+          begin
+            TakeSingle(key);
+            v := Trim(Unquote(ExpandVars(key)));
+            if v = '' then
+              p.TesterDir := ''
+            else
+              p.TesterDir := ResolvePath(PUnify(v));
+          end
+        else if (key = 'testername') or (key = 'tester-name') then
+          begin
+            TakeSingle(key);
+            v := Trim(Unquote(ExpandVars(key)));
+            if v = '' then
+              v := 'tester';
+            if (Pos('\', v) > 0) or (Pos('/', v) > 0) or (Pos(':', v) > 0) then
+              Fail('testername must be a plain file name without path separators');
+            p.TesterName := v;
+          end
         else if (key = 'depth') or (key = 'discoverdepth') then
           begin
             { Only 'discover' looks at this, but accepting it anywhere costs
@@ -1487,16 +1554,21 @@ begin
   if p.KindAuto then
     p.Kind := AutoKindOf(p);
   t := p.Targets;
-  if t = [] then
-    Fail('project "' + p.Name + '" has no source (.dpr or .lpr)');
+  if (t = []) and (p.TesterTargets = []) then
+    Fail('project "' + p.Name + '" has no source (.dpr or .lpr) and tester = off');
+  { Tester files are projects of their own: a Delphi tester on an LCL project
+    is just as invalid as a normal .dproj on one.  Validate the union. }
+  t := t + p.TesterTargets;
 
   if p.Name = '' then
     begin
       { Derive the name from whichever source exists; the two must agree. }
       if p.DelphiSource <> '' then
         p.Name := ChangeFileExt(PFileName(p.DelphiSource), '')
-      else
+      else if p.LazarusSource <> '' then
         p.Name := ChangeFileExt(PFileName(p.LazarusSource), '');
+      if p.Name = '' then
+        Fail('a project without a .dpr/.lpr source needs an explicit project name');
     end;
 
   if (potLazarus in t) and (p.Kind in [ppkVCL, ppkFMX]) then
@@ -1530,10 +1602,17 @@ begin
       if scanRoot = '' then
         if p.DelphiSource <> '' then
           scanRoot := PParentDir(p.DelphiSource)
+        else if p.LazarusSource <> '' then
+          scanRoot := PParentDir(p.LazarusSource)
         else
-          scanRoot := PParentDir(p.LazarusSource);
-      CollectScanUnits(p, scanRoot);
+          scanRoot := p.ScriptFile;
+      if scanRoot <> '' then
+        CollectScanUnits(p, scanRoot);
     end;
+
+  if (p.TesterTargets <> []) and (p.UnitCount = 0) then
+    Fail('project "' + p.Name + '" requests tester but has no units; ' +
+      'add unit = ''...'' or scan = on');
   FLog.Detail('project "' + p.Name + '" parsed, units=' + IntToStr(p.UnitCount) +
     ' unitpaths=' + IntToStr(p.UnitPathCount) + ' modes=' + IntToStr(p.ModeCount));
 end;

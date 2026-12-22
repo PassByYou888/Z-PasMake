@@ -66,7 +66,7 @@ uses
   SysUtils, Classes,
   PM.Core, PM.PascalStrings, PM.Status,
   PM.Common, PM.Model, PM.Parser, PM.Engine, PM.Toolchain, PM.EnvReport,
-  PM.Tree;
+  PM.Tree, PM.Tester;
 
 type
   TCliOptions = record
@@ -88,6 +88,9 @@ type
     TreeLpi: boolean;
     TreeDproj: boolean;
     TreeDepth: integer;
+    { --tester=<dir>: silent compile-only tester mode, no script needed. }
+    TesterDir: TPMStr;
+    TesterKeep: boolean;
   end;
 
   { The engine wants a method of object as log sink, so the console printer
@@ -145,6 +148,8 @@ begin
   Opt.TreeLpi := true;
   Opt.TreeDproj := true;
   Opt.TreeDepth := 0;
+  Opt.TesterDir := '';
+  Opt.TesterKeep := false;
   { Printed help is a success, a bad command line is not.  Both paths leave
     ParseArgs through "exit(false)", so the reason is remembered here and turned
     into the right exit code by the caller. }
@@ -161,6 +166,9 @@ begin
           WriteLn('pmmake --doctor [--report=<file>]');
           WriteLn('pmmake --build-tree=<dir> [--jobs=N] [--mode=NAME] [--rebuild]');
           WriteLn('                  [--target=lpi|dproj|both] [--depth=N] [--log-dir=<dir>]');
+          WriteLn('pmmake --tester=<dir> [--target=lpi|dproj|both] [--mode=NAME] [--tester-keep]');
+          WriteLn('  --tester silently generates a compile-only tester for the units below <dir>,');
+          WriteLn('  compiles it (never runs it) and removes the temporary files again.');
           WriteLn('  a "discover" block in the script walks a folder, finds every .dpr/.lpr');
           WriteLn('  and generates or corrects the project file beside it.');
           WriteLn('  --build-tree compiles every .lpi/.dproj under <dir>, N at a time;');
@@ -191,6 +199,10 @@ begin
         Opt.Mode := Copy(a, 8, Length(a))
       else if Copy(a, 1, 13) = '--build-tree=' then
         Opt.TreeDir := Copy(a, 14, Length(a))
+      else if Copy(a, 1, 9) = '--tester=' then
+        Opt.TesterDir := Copy(a, 10, Length(a))
+      else if a = '--tester-keep' then
+        Opt.TesterKeep := true
       else if Copy(a, 1, 7) = '--jobs=' then
         begin
           Opt.TreeJobs := StrToIntDef(Copy(a, 8, Length(a)), -1);
@@ -250,31 +262,50 @@ begin
       inc(i);
     end;
 
-  if (Opt.Script = '') and (not Opt.Doctor) and (Opt.TreeDir = '') then
+  if (Opt.Script = '') and (not Opt.Doctor) and (Opt.TreeDir = '') and (Opt.TesterDir = '') then
     begin
       WriteLn('pmmake <script> [--dry-run] [--dump] [--build [--mode=NAME] [--rebuild]]');
       WriteLn('                  [--ignore-env] [--verbose] [--quiet]');
       WriteLn('pmmake --doctor [--report=<file>]');
       WriteLn('pmmake --build-tree=<dir> [--jobs=N] [--mode=NAME] [--rebuild]');
       WriteLn('                  [--target=lpi|dproj|both] [--depth=N] [--log-dir=<dir>]');
+      WriteLn('pmmake --tester=<dir> [--target=lpi|dproj|both] [--mode=NAME] [--tester-keep]');
       WriteLn('  a "discover" block in the script walks a folder, finds every .dpr/.lpr');
       WriteLn('  and generates or corrects the project file beside it.');
       WriteLn('  --build-tree compiles every .lpi/.dproj under <dir>, N at a time;');
       WriteLn('  with a script as well it generates first, then builds the tree.');
+      WriteLn('  --tester silently generates a compile-only tester for the units below <dir>,');
+      WriteLn('  compiles it (never runs it) and removes the temporary files again.');
       HelpOnly := true;
       exit(false);
     end;
-  if (Opt.Mode <> '') and (not Opt.Build) and (Opt.TreeDir = '') then
+  if (Opt.TesterDir <> '') and (Opt.Script <> '') then
     begin
-      WriteLn('error: --mode only makes sense together with --build or --build-tree');
+      WriteLn('error: --tester runs on a directory and does not take a script');
+      exit(false);
+    end;
+  if (Opt.Mode <> '') and (not Opt.Build) and (Opt.TreeDir = '') and (Opt.TesterDir = '') then
+    begin
+      WriteLn('error: --mode only makes sense together with --build, --build-tree or --tester');
       exit(false);
     end;
   { The tree modifiers do nothing without a tree; saying so beats a batch that
     quietly ignored --jobs. }
   if (Opt.TreeDir = '') and ((Opt.TreeJobs <> 0) or (Opt.TreeLogDir <> '') or
-    (Opt.TreeDepth <> 0) or (not Opt.TreeLpi) or (not Opt.TreeDproj)) then
+    (Opt.TreeDepth <> 0)) then
     begin
-      WriteLn('error: --jobs, --log-dir, --target and --depth only make sense together with --build-tree');
+      WriteLn('error: --jobs, --log-dir and --depth only make sense together with --build-tree');
+      exit(false);
+    end;
+  if (Opt.TreeDir = '') and (Opt.TesterDir = '') and
+    ((not Opt.TreeLpi) or (not Opt.TreeDproj)) then
+    begin
+      WriteLn('error: --target only makes sense together with --build-tree or --tester');
+      exit(false);
+    end;
+  if (Opt.TesterDir = '') and Opt.TesterKeep then
+    begin
+      WriteLn('error: --tester-keep only makes sense together with --tester');
       exit(false);
     end;
 end;
@@ -289,6 +320,8 @@ var
   chain: TPMToolchain;
   treeOpt: TPMTreeOptions;
   treeRes: TPMTreeResult;
+  testerTargets: TPMTargets;
+  unitsFound, testerOk, testerFail, testerSkip: integer;
 begin
 {$IFNDEF FPC}
   { Delphi's TextRec defaults to the system ANSI code page, while FPC's WriteLn
@@ -338,6 +371,38 @@ begin
           ExitCode := 1;
       finally
         DisposeObject(chain);
+      end;
+      exit;
+    end;
+
+  { Silent compile-only tester: generate a temporary tester below the given
+    directory, call the compiler(s), remove the temporary files again. }
+  if Opt.TesterDir <> '' then
+    begin
+      sink := TCliLogSink.Create;
+      log := TPMLogger.Create;
+      chain := TPMToolchain.Create;
+      try
+        log.OnLog := sink.Handle;
+        log.ResetCounts;
+        chain.Detect;
+        testerTargets := [];
+        if Opt.TreeLpi then
+          include(testerTargets, potLazarus);
+        if Opt.TreeDproj then
+          include(testerTargets, potDelphi);
+        RunSilentTester(Opt.TesterDir, Opt.Mode, testerTargets, Opt.TesterKeep,
+          chain, log, unitsFound, testerOk, testerFail, testerSkip);
+        WriteLn(Format('tester: units=%d ok=%d failed=%d skipped=%d',
+          [unitsFound, testerOk, testerFail, testerSkip]));
+        if (testerFail > 0) or (testerOk = 0) then
+          ExitCode := 1
+        else
+          ExitCode := 0;
+      finally
+        DisposeObject(chain);
+        DisposeObject(log);
+        sink.Free;
       end;
       exit;
     end;
@@ -456,10 +521,13 @@ begin
       something, so the output of a plain project run stays byte identical. }
     if (res.Corrected > 0) or (res.Kept > 0) then
       WriteLn(Format('corrected=%d kept=%d', [res.Corrected, res.Kept]));
+    if res.Testers > 0 then
+      WriteLn(Format('testers=%d testerbuilds=%d testerbuildfailed=%d',
+        [res.Testers, res.TesterBuilds, res.TesterBuildFailed]));
     if Opt.Build then
       WriteLn(Format('builds=%d buildfailed=%d', [res.Builds, res.BuildFailed]));
 
-    if (res.Failed > 0) or (res.BuildFailed > 0) then
+    if (res.Failed > 0) or (res.BuildFailed > 0) or (res.TesterBuildFailed > 0) then
       ExitCode := 1
     else
       ExitCode := 0;

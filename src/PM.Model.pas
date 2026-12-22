@@ -64,6 +64,12 @@ type
     left alone, or replaced by a freshly generated one. }
   TPMAdoptExisting = (aexCorrect, aexKeep, aexReplace);
 
+  { Compile-only tester generation.  ptmAuto follows the project's own targets
+    (so 'tester = on' means one tester per compiler that already builds the
+    project); ptmBoth forces both Delphi and Lazarus testers, which is also what
+    ptmAuto means for a unit-only project that has no main program yet. }
+  TPMTesterMode = (ptmOff, ptmAuto, ptmDelphi, ptmLazarus, ptmBoth);
+
   TPMPlatform = (pfWin32, pfWin64);
   TPMPlatforms = set of TPMPlatform;
 
@@ -98,6 +104,9 @@ type
     FScriptFile: TPMStr;
     FLineNo: integer;
     FKindAuto: boolean;
+    FTesters: TPMTesterMode;
+    FTesterDir: TPMStr;
+    FTesterName: TPMStr;
     FAdopt: boolean;
     FAdoptGenerate: boolean;
     FAdoptExisting: TPMAdoptExisting;
@@ -122,8 +131,12 @@ type
     procedure AssignFrom(const src: TPMProject);
 
     function Targets: TPMTargets;
+    function TesterTargets: TPMTargets;
     function SourceOf(t: TPMOutTarget): TPMStr;
     function ProjectDirOf(t: TPMOutTarget): TPMStr;
+    function TesterDirFor(t: TPMOutTarget): TPMStr;
+    function TesterSourceFor(t: TPMOutTarget): TPMStr;
+    function TesterProjectFor(t: TPMOutTarget): TPMStr;
     function NeedsLCL: boolean;
     function AddUnitFile(const absFile: TPMStr): boolean;
     { Appends a unit search directory unless the same directory (compared with
@@ -166,6 +179,12 @@ type
       A discovered project is the case this exists for - the script cannot name
       the kind of a file it has never seen. }
     property KindAuto: boolean read FKindAuto write FKindAuto;
+    property Testers: TPMTesterMode read FTesters write FTesters;
+    { Empty means "beside the main source", or the script directory for a
+      unit-only project.  Always stored as an absolute directory when set. }
+    property TesterDir: TPMStr read FTesterDir write FTesterDir;
+    { Base name of the generated tester source files; defaults to 'tester'. }
+    property TesterName: TPMStr read FTesterName write FTesterName;
     { Adopt fields: only a 'discover' block fills them in.  Adopt=True means the
       project file may already exist and the engine must look before it writes. }
     property Adopt: boolean read FAdopt write FAdopt;
@@ -304,6 +323,9 @@ begin
   FScriptFile := '';
   FLineNo := 0;
   FKindAuto := false;
+  FTesters := ptmOff;
+  FTesterDir := '';
+  FTesterName := 'tester';
   FAdopt := false;
   FAdoptGenerate := true;
   FAdoptExisting := aexCorrect;
@@ -346,6 +368,9 @@ begin
   FPackages := src.FPackages;
   FGraphicApp := src.FGraphicApp;
   FKindAuto := src.FKindAuto;
+  FTesters := src.FTesters;
+  FTesterDir := src.FTesterDir;
+  FTesterName := src.FTesterName;
   FAdopt := src.FAdopt;
   FAdoptGenerate := src.FAdoptGenerate;
   FAdoptExisting := src.FAdoptExisting;
@@ -360,6 +385,58 @@ begin
     include(Result, potDelphi);
   if FLazarusSource <> '' then
     include(Result, potLazarus);
+end;
+
+function TPMProject.TesterTargets: TPMTargets;
+begin
+  Result := [];
+  case FTesters of
+    ptmOff: exit;
+    ptmDelphi: Result := [potDelphi];
+    ptmLazarus: Result := [potLazarus];
+    ptmBoth: Result := [potDelphi, potLazarus];
+    ptmAuto:
+      begin
+        Result := Targets;
+        if Result = [] then
+          Result := [potDelphi, potLazarus];
+      end;
+  end;
+end;
+
+function TPMProject.TesterDirFor(t: TPMOutTarget): TPMStr;
+begin
+  if FTesterDir <> '' then
+    Result := FTesterDir
+  else if SourceOf(t) <> '' then
+    Result := PParentDir(SourceOf(t))
+  else if FScriptFile <> '' then
+    Result := FScriptFile
+  else
+    Result := PAbsolute('.');
+  if (Result <> '') and (Result[Length(Result)] <> PSep) then
+    Result := Result + PSep;
+end;
+
+function TPMProject.TesterSourceFor(t: TPMOutTarget): TPMStr;
+var
+  n: TPMStr;
+begin
+  n := Trim(FTesterName);
+  if n = '' then
+    n := 'tester';
+  if t = potDelphi then
+    Result := PCombine(TesterDirFor(t), n + '.dpr')
+  else
+    Result := PCombine(TesterDirFor(t), n + '.lpr');
+end;
+
+function TPMProject.TesterProjectFor(t: TPMOutTarget): TPMStr;
+begin
+  if t = potDelphi then
+    Result := PSwapExt(TesterSourceFor(t), '.dproj')
+  else
+    Result := PSwapExt(TesterSourceFor(t), '.lpi');
 end;
 
 function TPMProject.SourceOf(t: TPMOutTarget): TPMStr;
