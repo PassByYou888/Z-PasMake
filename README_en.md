@@ -21,6 +21,8 @@ The tool is written in Object Pascal, builds with both FPC 3.2.2 (Lazarus 4.x)
 and Delphi (tested with Delphi 37.0), and links the PM runtime library that
 ships inside `src\`.
 
+---
+
 ## Repository layout
 
 ```
@@ -43,13 +45,7 @@ LICENSE                   MIT
 The PM runtime units in `src\` are part of this repository; nothing outside the
 repository is referenced by any project file or script.
 
-## Requirements
-
-- Windows 10/11 x64
-- Lazarus 4.x with FPC 3.2.2 for `.lpi` files (tested with Lazarus 4.8 / FPC 3.2.2)
-- Delphi 10.3+ (tested with 37.0) with MSBuild for `.dproj` files
-
-See [BUILD_en.md](BUILD_en.md) for official download links, installation steps, dependency details, and line-by-line commands.
+---
 
 ## Building
 
@@ -67,6 +63,8 @@ set PM=<temp>\Z-PasMake\bin\pmmake.exe
 ```
 
 Delphi CLI build commands and MSBuild path notes are in [BUILD_en.md](BUILD_en.md). `pmmake.pms` rewrites `cli\pmmake.lpi`, `cli\pmmake.dproj`, and `gui\pmmake_gui.lpi` in place; repeated generation is byte-identical (stable GUIDs, no timestamps).
+
+---
 
 ## Command line reference
 
@@ -134,6 +132,8 @@ builds=3 buildfailed=0
 corrected=0 kept=0            (only printed when a discover pass ran)
 ```
 
+---
+
 ## GUI reference (`pmmake_gui.exe`)
 
 The window is a real LCL form designed in `gui\PM.UI.Main.lfm` (every child
@@ -170,6 +170,8 @@ Unattended switches (used for automated verification and headless runs):
 **`--shot=<file.bmp>`**: Effect: Save the window image to `<file.bmp>` and a trace to `<file.bmp>.txt`, then exit.
 
 **`--wait=<ms>`**: Effect: Keep the window on screen for `<ms>` milliseconds before exiting.
+
+---
 
 ## Script language
 
@@ -282,6 +284,8 @@ packages, extra units and hand edits survive; only compiler options, build
 modes and tool paths are refreshed.  A file that is already correct is not
 rewritten and is counted as `kept`.
 
+---
+
 ## Examples
 
 Every example folder has its own script(s) and README where useful.  Build pmmake as described in [BUILD_en.md](BUILD_en.md) and set `set PM=<temp>\Z-PasMake\bin\pmmake.exe` first; then run from the repository root:
@@ -312,6 +316,8 @@ GUI examples accept `--auto` for an unattended click-and-check run.
 For step-by-step tutorials, troubleshooting and integration advice see the
 [Usage Guide (English)](USAGE_en.md) or [使用指南（中文）](USAGE.md).
 
+---
+
 ## Design notes
 
 - **No absolute paths** in scripts or generated project files.  The tool
@@ -327,6 +333,8 @@ For step-by-step tutorials, troubleshooting and integration advice see the
 - **Unicode-safe paths**: all path handling uses `UnicodeString`-based helpers,
   so non-ASCII folder names survive FPC's UTF-8 console handling.
 
+---
+
 ## Copyright and license
 
 The original source, scripts, demos and documentation in this repository were written by Lao Zhang (PassByYou888) and are released under the **MIT License** in [`LICENSE`](LICENSE) (Copyright (c) 2026 Lao Zhang). Keep the copyright and license notices and the third-party attributions below when redistributing.
@@ -337,12 +345,24 @@ This project is provided "as is", without patent or title warranties.
 
 ---
 
+## Requirements
+
+- Windows 10/11 x64
+- Lazarus 4.x with FPC 3.2.2 for `.lpi` files (tested with Lazarus 4.8 / FPC 3.2.2)
+- Delphi 10.3+ (tested with 37.0) with MSBuild for `.dproj` files
+
+See [BUILD_en.md](BUILD_en.md) for official download links, installation steps, dependency details, and line-by-line commands.
+
+---
+
 ## Technology Systems
 
 Classified by source files:
 
 - Toolchain & Release Tools (S20)
 - Core Library (S01)
+
+---
 
 ## Code Statistics
 
@@ -365,3 +385,9 @@ Classified by source files:
 - DeepSeek (deepseek-v4-pro daytime): about ¥696 ($98.03)
 - Claude (Claude Sonnet 5.5/5.6): about ¥1,498 ($211)
 - GPT (GPT-6.2 Sol): about ¥1,498 ($211)
+
+---
+
+## About the author
+
+**Lao Zhang (QQ: 600585)** — independent developer (PassByYou888), maintaining the Z-family open-source projects. Projects and feedback: <https://github.com/PassByYou888>.

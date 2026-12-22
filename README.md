@@ -14,6 +14,8 @@
 
 工具本身使用 Object Pascal 编写，同时支持 FPC 3.2.2（Lazarus 4.x）和 Delphi（已用 Delphi 37.0 实测）编译，并链接随仓库一起分发的 `src\` 中的 PM 基础库。
 
+---
+
 ## 仓库结构
 
 ```
@@ -35,13 +37,7 @@ LICENSE                   MIT
 
 `src\` 中的 PM 基础库单元属于本仓库的一部分；任何工程文件或脚本都不引用仓库之外的路径。
 
-## 环境要求
-
-- Windows 10/11 x64
-- Lazarus 4.x + FPC 3.2.2，用于 `.lpi` 工程（实测 Lazarus 4.8 / FPC 3.2.2）
-- Delphi 10.3+（实测 37.0）+ MSBuild，用于 `.dproj` 工程
-
-完整的环境下载地址、安装步骤、依赖说明与逐行命令见[构建文档](BUILD.md)。
+---
 
 ## 构建
 
@@ -59,6 +55,8 @@ set PM=<temp>\Z-PasMake\bin\pmmake.exe
 ```
 
 Delphi 版命令行构建与 MSBuild 路径说明见[构建文档](BUILD.md)。`pmmake.pms` 会原地重写 `cli\pmmake.lpi`、`cli\pmmake.dproj` 和 `gui\pmmake_gui.lpi`；重复生成得到逐字节一致的文件（GUID 稳定、无时间戳）。
+
+---
 
 ## 命令行参考
 
@@ -123,6 +121,8 @@ builds=3 buildfailed=0
 corrected=0 kept=0            (仅在执行了 discover 扫描后打印)
 ```
 
+---
+
 ## GUI 参考（`pmmake_gui.exe`）
 
 窗口是真正的 LCL 窗体，设计于 `gui\PM.UI.Main.lfm`（每个子控件都设置了 `Anchors`，缩放窗口时布局会跟着重排）。
@@ -155,6 +155,8 @@ corrected=0 kept=0            (仅在执行了 discover 扫描后打印)
 **`--shot=<file.bmp>`**：作用：把窗口截图保存为 `<file.bmp>`，同时写一份 `<file.bmp>.txt` 轨迹文件，然后退出。
 
 **`--wait=<ms>`**：作用：退出前让窗口在屏幕上停留 `<ms>` 毫秒。
+
+---
 
 ## 脚本语言
 
@@ -261,6 +263,8 @@ end
 
 修正已有工程文件时会保留脚本不负责的全部内容：图标、版本信息、额外的包、额外单元以及手工修改都会存活；只刷新编译选项、构建模式和工具路径。已经正确的文件不会被重写，计入 `kept`。
 
+---
+
 ## 示例
 
 每个示例目录都有自己的脚本，必要时附 README。先按[构建文档](BUILD.md)构建工具并设置 `set PM=<temp>\Z-PasMake\bin\pmmake.exe`；在仓库根目录运行示例：
@@ -284,6 +288,8 @@ set PM=<temp>\Z-PasMake\bin\pmmake.exe
 
 更完整的逐项讲解、排错与实战建议见[使用指南](USAGE.md)。
 
+---
+
 ## 设计说明
 
 - **零绝对路径**：脚本和生成的工程文件中不出现绝对路径；工具会把每条路径转换成相对于工程文件的路径（无法相对的路径会给出警告而不是硬写盘符路径）。
@@ -291,6 +297,8 @@ set PM=<temp>\Z-PasMake\bin\pmmake.exe
 - **最小改写**：生成的 `.dproj` / `.lpi` 是固定缩进的纯文本；修正已有文件时只做外科式修改，从不整体重排。
 - **环境闸门**：机器上没有 Delphi 或没有 Lazarus 时，`pmmake` 拒绝写出对应的 `.dproj` / `.lpi`，除非显式传入 `--ignore-env`，避免悄悄产出没人能编译的工程文件。
 - **Unicode 安全路径**：路径处理统一基于 `UnicodeString` 辅助函数，非 ASCII 目录名在 FPC 的 UTF-8 控制台下不会损坏。
+
+---
 
 ## 版权与授权协议
 
@@ -302,12 +310,24 @@ set PM=<temp>\Z-PasMake\bin\pmmake.exe
 
 ---
 
+## 环境要求
+
+- Windows 10/11 x64
+- Lazarus 4.x + FPC 3.2.2，用于 `.lpi` 工程（实测 Lazarus 4.8 / FPC 3.2.2）
+- Delphi 10.3+（实测 37.0）+ MSBuild，用于 `.dproj` 工程
+
+完整的环境下载地址、安装步骤、依赖说明与逐行命令见[构建文档](BUILD.md)。
+
+---
+
 ## 技术体系构成
 
 按项目源码文件归类：
 
 - 工具链与发布工具体系（S20）
 - 基础库体系（S01）
+
+---
 
 ## 代码量统计
 
@@ -330,3 +350,9 @@ set PM=<temp>\Z-PasMake\bin\pmmake.exe
 - DeepSeek（deepseek-v4-pro 白天价）：约 ¥696（$98.03）
 - Claude（Claude Sonnet 5.5/5.6）：约 ¥1,498（$211）
 - GPT（GPT-6.2 Sol）：约 ¥1,498（$211）
+
+---
+
+## 关于作者
+
+**老张（QQ: 600585）** — 独立开发者（PassByYou888），长期维护 Z 系开源项目。项目与反馈：<https://github.com/PassByYou888>。
