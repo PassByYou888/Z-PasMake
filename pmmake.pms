@@ -59,7 +59,7 @@ project pmmake_gui begin
   kind        = lcl;
   apptype     = gui;
   source      = 'gui\pmmake_gui.lpr';
-  unit        = 'gui\PM.UI.Main.pas';
+  unit        = 'gui\PM.UI.Main.pas', 'gui\PM.UI.Session.pas', 'gui\PM.UI.Worker.pas';
   unitpath    = 'src', '${zlib}';
   optimize    = 2;
   debuginfo   = on;

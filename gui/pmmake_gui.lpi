@@ -92,6 +92,14 @@
                 <ResourceBaseClass Value="Form"/>
                 <IsPartOfProject Value="True"/>
             </Unit>
+            <Unit>
+                <Filename Value="PM.UI.Session.pas"/>
+                <IsPartOfProject Value="True"/>
+            </Unit>
+            <Unit>
+                <Filename Value="PM.UI.Worker.pas"/>
+                <IsPartOfProject Value="True"/>
+            </Unit>
         </Units>
     </ProjectOptions>
     <CompilerOptions>
