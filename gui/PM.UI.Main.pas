@@ -118,6 +118,17 @@ type
     seScanDepth: TSpinEdit;
     btnApplyEdit: TButton;
     lblApplyHint: TLabel;
+    lblSecBasic: TLabel;
+    lblSecPaths: TLabel;
+    lblSecAdv: TLabel;
+    lblAutoState: TLabel;
+    btnBrowsePath: TButton;
+    btnAutoPaths: TButton;
+    btnResetDefaults: TButton;
+    chkShowAdv: TCheckBox;
+    pnlAdv: TPanel;
+    btnBrowseOutput: TButton;
+    btnBrowseIntDir: TButton;
     tsScript: TTabSheet;
     lblScriptIntro: TLabel;
     lblScriptFile: TLabel;
@@ -186,6 +197,12 @@ type
     procedure btnApplyEditClick(Sender: TObject);
     procedure btnAddPathClick(Sender: TObject);
     procedure btnDelPathClick(Sender: TObject);
+    procedure btnBrowsePathClick(Sender: TObject);
+    procedure btnAutoPathsClick(Sender: TObject);
+    procedure btnBrowseOutputClick(Sender: TObject);
+    procedure btnBrowseIntDirClick(Sender: TObject);
+    procedure btnResetDefaultsClick(Sender: TObject);
+    procedure chkShowAdvClick(Sender: TObject);
     procedure edScriptPathEditingDone(Sender: TObject);
     procedure btnScriptBrowseClick(Sender: TObject);
     procedure btnRefreshScriptClick(Sender: TObject);
@@ -228,6 +245,7 @@ type
     function ApplyEditor(silent: boolean): boolean;
     procedure RefreshListItems;
     procedure RefreshScriptView;
+    procedure UpdateAutoState;
     procedure SetStatus(const s: TPMStr);
     procedure ScrollLogToEnd;
     function AddDirectory(const rawDir: TPMStr): integer;
@@ -282,6 +300,111 @@ begin
     Result := v;
 end;
 
+{ Scans sub folders below root (up to maxDepth levels) and returns the
+  relative paths of those holding at least one .pas unit.  "src" is visited
+  first so the usual layout produces a natural order.  Items are UTF-8. }
+function ScanUnitDirs(const root: TPMStr; maxDepth: integer): TStringList;
+var
+  rootDir: TPMStr;
+  outList: TStringList;
+
+  function DirHasPas(const d: TPMStr): boolean;
+  var
+    sr: TSearchRec;
+  begin
+    Result := false;
+    if FindFirst(PCombine(d, UD('*.pas')), faAnyFile, sr) = 0 then
+      begin
+        if (sr.Attr and faDirectory) = 0 then
+          Result := true;
+        FindClose(sr);
+      end;
+  end;
+
+  procedure Walk(const d: TPMStr; depth: integer);
+  var
+    sr: TSearchRec;
+    subs: TStringList;
+    i, p: integer;
+    nm, child, rel: TPMStr;
+  begin
+    if (depth > 0) and DirHasPas(d) then
+      begin
+        rel := PRelativeDir(rootDir, d);
+        if rel = '' then
+          rel := d;
+        if (rel <> '') and (rel <> '.') and (outList.IndexOf(UTF8Encode(rel)) < 0) then
+          outList.Add(UTF8Encode(rel));
+      end;
+    if depth >= maxDepth then
+      exit;
+    subs := TStringList.Create;
+    try
+      if FindFirst(PCombine(d, UD('*')), faDirectory, sr) = 0 then
+        begin
+          repeat
+            if (sr.Attr and faDirectory) <> 0 then
+              begin
+                nm := UD(sr.Name);
+                if (nm = '.') or (nm = '..') or (nm = '.git') or (nm = '__history') or
+                  (nm = '__recovery') or (nm = 'build') or (nm = 'bin') or
+                  (nm = 'dcu') or (nm = 'backup') then
+                  continue;
+                subs.Add(SD(nm));
+              end;
+          until FindNext(sr) <> 0;
+          FindClose(sr);
+        end;
+      subs.Sort;
+      p := subs.IndexOf('src');
+      if p > 0 then
+        begin
+          nm := UD(subs[p]);
+          subs.Delete(p);
+          subs.Insert(0, SD(nm));
+        end;
+      for i := 0 to subs.Count - 1 do
+        begin
+          child := PCombine(d, UD(subs[i]));
+          Walk(child, depth + 1);
+        end;
+    finally
+      subs.Free;
+    end;
+  end;
+
+begin
+  outList := TStringList.Create;
+  outList.CaseSensitive := false;
+  outList.Duplicates := dupIgnore;
+  rootDir := PUnify(root);
+  if SysUtils.DirectoryExists(rootDir) then
+    Walk(rootDir, 0);
+  Result := outList;
+end;
+
+{ Turns an absolute target folder into a path relative to baseDir.
+  Different drive: PRelativeDir gives '', then the absolute path is returned. }
+function RelToDir(const baseDir, targetDir: TPMStr): TPMStr;
+var
+  b, t: TPMStr;
+begin
+  b := PUnify(baseDir);
+  t := PUnify(targetDir);
+  while (Length(b) > 3) and (b[Length(b)] = PathDelim) do
+    Delete(b, Length(b), 1);
+  while (Length(t) > 3) and (t[Length(t)] = PathDelim) do
+    Delete(t, Length(t), 1);
+  if SD(b) = SD(t) then
+    begin
+      Result := '.';
+      exit;
+    end;
+  Result := PRelativeDir(b, t);
+  if Result = '' then
+    Result := t;
+end;
+
 { ---- helpers -------------------------------------------------------------- }
 
 procedure TfrmMain.SetStatus(const s: TPMStr);
@@ -294,6 +417,15 @@ begin
   memoLog.SelStart := Length(memoLog.Text);
   memoLog.SelLength := 0;
   memoLog.ScrollBy(0, memoLog.Lines.Count * 24);
+end;
+
+procedure TfrmMain.UpdateAutoState;
+begin
+  if FLoadedIndex < 0 then
+    lblAutoState.Caption := SD(UD('添加目录时会自动扫描含 .pas 的子目录'))
+  else
+    lblAutoState.Caption := SD(UD('当前引用路径 ') + IntToStr(lstUnitPaths.Items.Count) +
+      UD(' 条；添加目录时已自动扫描，可自行增减'));
 end;
 
 procedure TfrmMain.FillGuide;
@@ -329,6 +461,7 @@ begin
   edNewUnitPath.Text := '';
   chkScan.Checked := false;
   seScanDepth.Value := 6;
+  UpdateAutoState;
 end;
 
 procedure TfrmMain.LoadEntryIntoUi(e: TPMDirEntry);
@@ -365,6 +498,7 @@ begin
   finally
     FSuppressClick := false;
   end;
+  UpdateAutoState;
 end;
 
 procedure TfrmMain.SelectEntry(idx: integer);
@@ -473,8 +607,9 @@ end;
 function TfrmMain.AddDirectory(const rawDir: TPMStr): integer;
 var
   dir: TPMStr;
-  idx: integer;
+  idx, i: integer;
   e: TPMDirEntry;
+  autoPaths: TStringList;
 begin
   dir := PUnify(Trim(rawDir));
   while (Length(dir) > 1) and (dir[Length(dir)] = PathDelim) and (not (Length(dir) <= 3)) do
@@ -491,9 +626,15 @@ begin
     end;
   e := NewDirEntry;
   e.Dir := dir;
-  { Friendly default: a "src" sub folder becomes the first unit path. }
-  if SysUtils.DirectoryExists(PCombine(dir, UD('src'))) then
-    e.UnitPaths.Add('src');
+  { Friendly default: find the sub folders that already hold .pas units
+    (depth 2 is enough for src, src\lib\core, lib\util ...). }
+  autoPaths := ScanUnitDirs(dir, 2);
+  try
+    for i := 0 to autoPaths.Count - 1 do
+      e.UnitPaths.Add(autoPaths[i]);
+  finally
+    autoPaths.Free;
+  end;
   FEntries.AddEntry(e);
   Result := FEntries.Count - 1;
   lbDirs.Items.Add(SD(e.Summary));
@@ -505,7 +646,8 @@ begin
   FScriptAuto := true;
   SelectEntry(Result);
   RefreshScriptView;
-  SetStatus(UD('已添加：') + dir + UD('。请在右侧检查参数，改完点“✔ 保存修改到列表”。'));
+  SetStatus(UD('已添加：') + dir + UD('。已自动识别 ') + IntToStr(e.UnitPaths.Count) +
+    UD(' 条引用路径，改完点右上角“✔ 保存修改到列表”。'));
 end;
 
 { ---- script --------------------------------------------------------------- }
@@ -635,6 +777,8 @@ begin
   btnLoadSession.Enabled := not b;
   btnSaveSession.Enabled := not b;
   btnApplyEdit.Enabled := not b;
+  btnResetDefaults.Enabled := not b;
+  btnAutoPaths.Enabled := not b;
   btnPreview.Enabled := not b;
   btnGenerate.Enabled := not b;
   btnBuildNow.Enabled := not b;
@@ -728,6 +872,9 @@ begin
 
   FillGuide;
   ClearEditor;
+  chkShowAdv.Checked := false;
+  pnlAdv.Visible := false;
+  lblApplyHint.Visible := true;
   lblEnv.Caption := SD(UD('编译器：正在检测…'));
   edScriptPath.Text := '';
   ParseCommandLine;
@@ -936,21 +1083,182 @@ begin
   s := Trim(UD(edNewUnitPath.Text));
   if s = '' then
     begin
-      SetStatus(UD('请先在文本框里填写要添加的引用路径，例如 ..\common 或 src。'));
+      SetStatus(UD('请先在文本框里填写要添加的引用路径（如 ..\common），或点“浏览…”直接选文件夹。'));
       exit;
     end;
   if lstUnitPaths.Items.IndexOf(SD(s)) < 0 then
     lstUnitPaths.Items.Add(SD(s));
   edNewUnitPath.Text := '';
+  UpdateAutoState;
   SetStatus(UD('已加入引用路径列表（别忘了点“✔ 保存修改到列表”）。'));
 end;
 
 procedure TfrmMain.btnDelPathClick(Sender: TObject);
 begin
   if lstUnitPaths.ItemIndex >= 0 then
-    lstUnitPaths.Items.Delete(lstUnitPaths.ItemIndex)
+    begin
+      lstUnitPaths.Items.Delete(lstUnitPaths.ItemIndex);
+      UpdateAutoState;
+    end
   else
     SetStatus(UD('请先在引用路径列表里点中要删除的那一条。'));
+end;
+
+procedure TfrmMain.btnBrowsePathClick(Sender: TObject);
+var
+  base, target, rel: TPMStr;
+begin
+  if FLoadedIndex < 0 then
+    begin
+      SetStatus(UD('请先选中一个目录，再添加引用路径。'));
+      exit;
+    end;
+  base := PUnify(Trim(UD(edDir.Text)));
+  if not SysUtils.DirectoryExists(base) then
+    begin
+      SetStatus(UD('源码目录不存在：请先设置一个存在的源码目录。'));
+      exit;
+    end;
+  dlgPickDir.Title := SD(UD('选择单元所在文件夹（自动换算成相对源码目录的路径）'));
+  dlgPickDir.InitialDir := SD(base);
+  if not dlgPickDir.Execute then
+    exit;
+  target := PUnify(UD(dlgPickDir.FileName));
+  rel := RelToDir(base, target);
+  if lstUnitPaths.Items.IndexOf(SD(rel)) < 0 then
+    lstUnitPaths.Items.Add(SD(rel));
+  UpdateAutoState;
+  SetStatus(UD('已加入引用路径：') + rel + UD('（别忘了点“✔ 保存修改到列表”）'));
+end;
+
+procedure TfrmMain.btnAutoPathsClick(Sender: TObject);
+var
+  base, rel: TPMStr;
+  found: TStringList;
+  i, added: integer;
+begin
+  if FLoadedIndex < 0 then
+    begin
+      SetStatus(UD('请先点“＋ 添加目录…”选中一个目录。'));
+      exit;
+    end;
+  base := PUnify(Trim(UD(edDir.Text)));
+  if not SysUtils.DirectoryExists(base) then
+    begin
+      SetStatus(UD('源码目录不存在：请先用“浏览…”选一个存在的目录。'));
+      exit;
+    end;
+  found := ScanUnitDirs(base, 2);
+  added := 0;
+  try
+    for i := 0 to found.Count - 1 do
+      begin
+        rel := UTF8Decode(found[i]);
+        if lstUnitPaths.Items.IndexOf(SD(rel)) < 0 then
+          begin
+            lstUnitPaths.Items.Add(SD(rel));
+            Inc(added);
+          end;
+      end;
+  finally
+    found.Free;
+  end;
+  UpdateAutoState;
+  if added > 0 then
+    SetStatus(UD('自动识别完成：新增 ') + IntToStr(added) +
+      UD(' 条引用路径（原有都保留）。满意后点“✔ 保存修改到列表”。'))
+  else if lstUnitPaths.Items.Count > 0 then
+    SetStatus(UD('自动识别完成：没有发现新的含 .pas 子目录，当前列表已经覆盖。'))
+  else
+    SetStatus(UD('没找到含 .pas 的子文件夹：可点“浏览…”手选单元目录，或留空由引擎自动查找。'));
+end;
+
+procedure TfrmMain.btnBrowseOutputClick(Sender: TObject);
+var
+  base, target, rel: TPMStr;
+begin
+  if (FLoadedIndex < 0) or (Trim(edDir.Text) = '') then
+    begin
+      SetStatus(UD('请先选中一个目录并设置源码目录。'));
+      exit;
+    end;
+  base := PUnify(Trim(UD(edDir.Text)));
+  if not SysUtils.DirectoryExists(base) then
+    begin
+      SetStatus(UD('源码目录不存在：请先修正“源码目录”。'));
+      exit;
+    end;
+  dlgPickDir.Title := SD(UD('选择 exe 输出文件夹（会自动换算成相对源码目录的路径）'));
+  dlgPickDir.InitialDir := SD(base);
+  if not dlgPickDir.Execute then
+    exit;
+  target := PUnify(UD(dlgPickDir.FileName));
+  rel := RelToDir(base, target);
+  edOutput.Text := SD(rel);
+  if Pos(':', SD(rel)) > 0 then
+    SetStatus(UD('该目录与源码目录不在同一个盘符，已填绝对路径：') + rel)
+  else
+    SetStatus(UD('输出目录已换算成相对路径：') + rel + UD('（记得点“✔ 保存修改到列表”）'));
+end;
+
+procedure TfrmMain.btnBrowseIntDirClick(Sender: TObject);
+var
+  base, target, rel: TPMStr;
+begin
+  if (FLoadedIndex < 0) or (Trim(edDir.Text) = '') then
+    begin
+      SetStatus(UD('请先选中一个目录并设置源码目录。'));
+      exit;
+    end;
+  base := PUnify(Trim(UD(edDir.Text)));
+  if not SysUtils.DirectoryExists(base) then
+    begin
+      SetStatus(UD('源码目录不存在：请先修正“源码目录”。'));
+      exit;
+    end;
+  dlgPickDir.Title := SD(UD('选择中间文件文件夹（会自动换算成相对源码目录的路径）'));
+  dlgPickDir.InitialDir := SD(base);
+  if not dlgPickDir.Execute then
+    exit;
+  target := PUnify(UD(dlgPickDir.FileName));
+  rel := RelToDir(base, target);
+  edIntDir.Text := SD(rel);
+  if Pos(':', SD(rel)) > 0 then
+    SetStatus(UD('该目录与源码目录不在同一个盘符，已填绝对路径：') + rel)
+  else
+    SetStatus(UD('中间目录已换算成相对路径：') + rel + UD('（记得点“✔ 保存修改到列表”）'));
+end;
+
+procedure TfrmMain.btnResetDefaultsClick(Sender: TObject);
+begin
+  if FLoadedIndex < 0 then
+    begin
+      SetStatus(UD('请先选中一个目录，再恢复默认值。'));
+      exit;
+    end;
+  cboKind.ItemIndex := 0;
+  cboTargets.ItemIndex := 0;
+  cboExisting.ItemIndex := 0;
+  seDepth.Value := 6;
+  edOutput.Text := '';
+  edIntDir.Text := '';
+  edModes.Text := 'Debug, Release';
+  cboDefaultMode.ItemIndex := 0;
+  cboDefaultMode.Text := 'Release';
+  cboTester.ItemIndex := 0;
+  cboEmitPaths.ItemIndex := 0;
+  edDefines.Text := '';
+  chkScan.Checked := false;
+  seScanDepth.Value := 6;
+  SetStatus(UD('已填回推荐默认值（源码目录和单元引用路径保持不变）。满意后点“✔ 保存修改到列表”。'));
+end;
+
+procedure TfrmMain.chkShowAdvClick(Sender: TObject);
+begin
+  pnlAdv.Visible := chkShowAdv.Checked;
+  lblApplyHint.Visible := not chkShowAdv.Checked;
+  if chkShowAdv.Checked then
+    pnlAdv.BringToFront;
 end;
 
 procedure TfrmMain.edScriptPathEditingDone(Sender: TObject);
@@ -1228,7 +1536,7 @@ var
   i: integer;
   a, key, val: string;
   adds: TStringList;
-  doctor, preview, build, ignoreEnv, writeScript: boolean;
+  doctor, preview, build, ignoreEnv, writeScript, showAdv: boolean;
   genScript, outPms, loadSess, saveSess, mode, runDir, runAction, reportFile, pageIdx: string;
   shot: string;
   waitMs: integer;
@@ -1247,6 +1555,7 @@ begin
   build := false;
   ignoreEnv := false;
   writeScript := false;
+  showAdv := false;
   genScript := '';
   outPms := '';
   loadSess := '';
@@ -1303,6 +1612,8 @@ begin
         saveSess := val
       else if key = '--page' then
         pageIdx := val
+      else if key = '--show-adv' then
+        showAdv := true
       else if key = '--auto' then
         Note(a);
     end;
@@ -1346,6 +1657,8 @@ begin
     FAutoCmds.Add('savesession:' + saveSess);
   if (reportFile <> '') and (FAutoCmds.Count > 0) then
     FAutoReport := PUnify(reportFile);
+  if showAdv then
+    FAutoCmds.Add('showadv');
   if pageIdx <> '' then
     FAutoCmds.Add('page:' + pageIdx);
 
@@ -1378,6 +1691,36 @@ begin
 
       if cmd = 'add' then
         AddDirectory(rest)
+      else if cmd = 'run:dry' then
+        begin
+          RunScriptAction(wkDryRun);
+          exit;
+        end
+      else if cmd = 'run:gen' then
+        begin
+          RunScriptAction(wkGenerate);
+          exit;
+        end
+      else if cmd = 'run:build' then
+        begin
+          RunScriptAction(wkBuild);
+          exit;
+        end
+      else if cmd = 'run:tree' then
+        begin
+          RunDirAction(wkBuildTree);
+          exit;
+        end
+      else if cmd = 'run:tester' then
+        begin
+          RunDirAction(wkTester);
+          exit;
+        end
+      else if cmd = 'run:doctor' then
+        begin
+          BeginWork(wkDoctor, '');
+          exit;
+        end
       else if cmd = 'loadsession' then
         begin
           ok := LoadSessionFile(FEntries, rest, FScriptPath, err);
@@ -1428,6 +1771,12 @@ begin
         chkIgnoreEnv.Checked := true
       else if cmd = 'rundir' then
         edRunDir.Text := SD(PUnify(rest))
+      else if cmd = 'showadv' then
+        begin
+          chkShowAdv.Checked := true;
+          chkShowAdvClick(chkShowAdv);
+          FAutoTrace.Add('showadv=true');
+        end
       else if cmd = 'page' then
         pcMain.ActivePageIndex := StrToIntDef(SD(rest), 0)
       else if cmd = 'write' then

@@ -4,7 +4,7 @@ object frmMain: TfrmMain
   Caption = 'Z-PasMake 工作台 - Pascal 工程生成 / 编译 / 语法检查向导'
   ClientHeight = 900
   ClientWidth = 1320
-  Color = clBtnFace
+  Color = 16513013
   Constraints.MinHeight = 800
   Constraints.MinWidth = 1180
   Font.Height = -16
@@ -78,7 +78,7 @@ object frmMain: TfrmMain
     Height = 58
     Align = alBottom
     BevelOuter = bvNone
-    Color = 15724527
+    Color = 16249324
     ParentBackground = False
     TabOrder = 1
     object lblStatus: TLabel
@@ -90,6 +90,10 @@ object frmMain: TfrmMain
       AutoSize = False
       WordWrap = True
       Caption = '就绪：请先添加要处理的工程目录。'
+      Font.Color = 4469800
+      Font.Height = -16
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
       Layout = tlCenter
     end
   end
@@ -112,6 +116,8 @@ object frmMain: TfrmMain
         Height = 750
         Align = alLeft
         BevelOuter = bvNone
+        Color = 16513013
+        ParentBackground = False
         TabOrder = 0
         object lblDirsTitle: TLabel
           Left = 12
@@ -141,6 +147,8 @@ object frmMain: TfrmMain
           Height = 84
           Anchors = [akLeft, akBottom, akRight]
           BevelOuter = bvNone
+          Color = 16513013
+          ParentBackground = False
           TabOrder = 1
           object btnAddDir: TButton
             Left = 0
@@ -197,34 +205,79 @@ object frmMain: TfrmMain
         Height = 750
         Align = alClient
         BevelOuter = bvNone
+        Color = clWhite
+        ParentBackground = False
         TabOrder = 1
         object lblEditTitle: TLabel
           Left = 12
           Top = 8
-          Width = 600
+          Width = 520
           Height = 24
-          Caption = '编辑所选目录（先在左侧列表点中一行，再在这里改）'
+          Caption = '编辑所选目录（先在左侧点中一行，在这里改；逐项都有说明）'
+          Font.Color = 4469800
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
           Font.Style = [fsBold]
           ParentFont = False
+          end
+        object btnResetDefaults: TButton
+          Left = 560
+          Top = 4
+          Width = 148
+          Height = 32
+          Caption = '恢复推荐默认值'
+          TabOrder = 12
+          OnClick = btnResetDefaultsClick
         end
-        object lblDir: TLabel
+        object btnApplyEdit: TButton
+          Left = 720
+          Top = 4
+          Width = 204
+          Height = 32
+          Caption = '✔ 保存修改到列表'
+          Font.Color = clWhite
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
+          Font.Style = [fsBold]
+          ParentFont = False
+          TabOrder = 13
+          OnClick = btnApplyEditClick
+        end
+        object lblSecBasic: TLabel
           Left = 12
           Top = 46
+          Width = 420
+          Height = 22
+          Caption = '① 基础设置（这几项选好就能干活）'
+          Font.Color = 10507802
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
+          Font.Style = [fsBold]
+          ParentFont = False
+          end
+        object lblDir: TLabel
+          Left = 12
+          Top = 80
           Width = 126
           Height = 22
           Caption = '源码目录'
-        end
+          Font.Color = 4469800
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
+          ParentFont = False
+          end
         object edDir: TEdit
           Left = 148
-          Top = 42
+          Top = 76
           Width = 664
           Height = 28
           Anchors = [akLeft, akTop, akRight]
           TabOrder = 0
+          TextHint = '也可以直接粘贴路径，或点右边“浏览…”选文件夹'
         end
         object btnBrowseDir: TButton
           Left = 828
-          Top = 41
+          Top = 75
           Width = 96
           Height = 30
           Anchors = [akTop, akRight]
@@ -234,14 +287,18 @@ object frmMain: TfrmMain
         end
         object lblKind: TLabel
           Left = 12
-          Top = 82
+          Top = 116
           Width = 126
           Height = 22
           Caption = '工程类型 kind'
-        end
+          Font.Color = 4469800
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
+          ParentFont = False
+          end
         object cboKind: TComboBox
           Left = 148
-          Top = 78
+          Top = 112
           Width = 252
           Height = 28
           Style = csDropDownList
@@ -256,21 +313,29 @@ object frmMain: TfrmMain
         end
         object lblKindHint: TLabel
           Left = 414
-          Top = 82
+          Top = 116
           Width = 510
           Height = 22
           Caption = '自动：有 .lfm 走 LCL，有 .dfm 走 VCL，其余控制台'
-        end
+          Font.Color = 8680036
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
+          ParentFont = False
+          end
         object lblTargets: TLabel
           Left = 12
-          Top = 116
+          Top = 150
           Width = 126
           Height = 22
           Caption = '生成对象 kinds'
-        end
+          Font.Color = 4469800
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
+          ParentFont = False
+          end
         object cboTargets: TComboBox
           Left = 148
-          Top = 112
+          Top = 146
           Width = 252
           Height = 28
           Style = csDropDownList
@@ -283,21 +348,29 @@ object frmMain: TfrmMain
         end
         object lblTargetsHint: TLabel
           Left = 414
-          Top = 116
+          Top = 150
           Width = 510
           Height = 22
           Caption = '都装了就保持“两边都生成”；只有一种就选它'
-        end
+          Font.Color = 8680036
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
+          ParentFont = False
+          end
         object lblExisting: TLabel
           Left = 12
-          Top = 150
+          Top = 184
           Width = 126
           Height = 22
           Caption = '已有工程 existing'
-        end
+          Font.Color = 4469800
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
+          ParentFont = False
+          end
         object cboExisting: TComboBox
           Left = 148
-          Top = 146
+          Top = 180
           Width = 252
           Height = 28
           Style = csDropDownList
@@ -310,287 +383,453 @@ object frmMain: TfrmMain
         end
         object lblExistingHint: TLabel
           Left = 414
-          Top = 150
+          Top = 184
           Width = 510
           Height = 22
           Caption = '推荐“修正更新”：刷新路径与选项，保留手改'
-        end
-        object lblDepth: TLabel
+          Font.Color = 8680036
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
+          ParentFont = False
+          end
+        object lblSecPaths: TLabel
           Left = 12
-          Top = 184
-          Width = 126
+          Top = 222
+          Width = 760
           Height = 22
-          Caption = '递归深度 depth'
-        end
-        object seDepth: TSpinEdit
-          Left = 148
-          Top = 180
-          Width = 90
-          Height = 28
-          MaxValue = 32
-          MinValue = 0
-          TabOrder = 5
-          Value = 6
-        end
-        object lblDepthHint: TLabel
-          Left = 252
-          Top = 184
-          Width = 670
-          Height = 22
-          Caption = '向下找 .lpr / .dpr 的层数；0 = 只看本层'
-        end
-        object lblOutput: TLabel
-          Left = 12
-          Top = 218
-          Width = 126
-          Height = 22
-          Caption = '输出目录 output'
-        end
-        object edOutput: TEdit
-          Left = 148
-          Top = 214
-          Width = 252
-          Height = 28
-          TabOrder = 6
-        end
-        object lblOutputHint: TLabel
-          Left = 414
-          Top = 218
-          Width = 510
-          Height = 22
-          Caption = 'exe 放哪（相对源码目录，如 ..\bin）；留空=工程旁'
-        end
-        object lblIntDir: TLabel
-          Left = 12
-          Top = 252
-          Width = 126
-          Height = 22
-          Caption = '中间目录 intdir'
-        end
-        object edIntDir: TEdit
-          Left = 148
-          Top = 248
-          Width = 252
-          Height = 28
-          TabOrder = 7
-        end
-        object lblIntDirHint: TLabel
-          Left = 414
-          Top = 252
-          Width = 510
-          Height = 22
-          Caption = '中间文件放哪（相对工程目录），如 ..\build'
-        end
-        object lblModes: TLabel
-          Left = 12
-          Top = 286
-          Width = 126
-          Height = 22
-          Caption = '构建模式 modes'
-        end
-        object edModes: TEdit
-          Left = 148
-          Top = 282
-          Width = 156
-          Height = 28
-          TabOrder = 8
-        end
-        object lblDefaultMode: TLabel
-          Left = 316
-          Top = 286
-          Width = 86
-          Height = 22
-          Caption = '默认模式'
-        end
-        object cboDefaultMode: TComboBox
-          Left = 406
-          Top = 282
-          Width = 108
-          Height = 28
-          ItemIndex = 0
-          TabOrder = 9
-          Text = 'Release'
-          Items.Strings = (
-            'Release'
-            'Debug')
-        end
-        object lblModesHint: TLabel
-          Left = 528
-          Top = 286
-          Width = 396
-          Height = 22
-          Caption = '配置名，逗号分隔，如 Debug, Release'
-        end
-        object lblTester: TLabel
-          Left = 12
-          Top = 320
-          Width = 126
-          Height = 22
-          Caption = '语法检查 tester'
-        end
-        object cboTester: TComboBox
-          Left = 148
-          Top = 316
-          Width = 252
-          Height = 28
-          Style = csDropDownList
-          ItemIndex = 0
-          TabOrder = 10
-          Items.Strings = (
-            '关闭（不生成 tester）'
-            '跟随工程目标 on'
-            '两边都做 both'
-            '只做 Delphi'
-            '只做 Lazarus')
-        end
-        object lblTesterHint: TLabel
-          Left = 414
-          Top = 320
-          Width = 510
-          Height = 22
-          Caption = 'tester = 只编译不运行的检查工程，查语法与引用'
-        end
-        object lblEmitPaths: TLabel
-          Left = 12
-          Top = 354
-          Width = 126
-          Height = 22
-          Caption = 'Delphi 搜索路径'
-        end
-        object cboEmitPaths: TComboBox
-          Left = 148
-          Top = 350
-          Width = 252
-          Height = 28
-          Style = csDropDownList
-          ItemIndex = 0
-          TabOrder = 11
-          Items.Strings = (
-            '自动 auto（Delphi 不写路径）'
-            '写入 .dproj on'
-            '永不写入 off')
-        end
-        object lblEmitPathsHint: TLabel
-          Left = 414
-          Top = 354
-          Width = 510
-          Height = 22
-          Caption = 'auto=不写；on=写相对路径；off=永不写'
-        end
-        object lblDefines: TLabel
-          Left = 12
-          Top = 388
-          Width = 126
-          Height = 22
-          Caption = '条件定义 define'
-        end
-        object edDefines: TEdit
-          Left = 148
-          Top = 384
-          Width = 320
-          Height = 28
-          TabOrder = 12
-        end
-        object lblDefinesHint: TLabel
-          Left = 482
-          Top = 388
-          Width = 440
-          Height = 22
-          Caption = '逗号分隔，如 DEBUG, TEST_MODE；可留空'
-        end
+          Caption = '② 单元引用路径（添加目录时会自动扫描识别，缺了可以在这里补）'
+          Font.Color = 10507802
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
+          Font.Style = [fsBold]
+          ParentFont = False
+          end
         object lblUnitPaths: TLabel
           Left = 12
-          Top = 424
+          Top = 254
           Width = 132
           Height = 22
-          Caption = '单元引用路径'
-        end
+          Caption = '引用路径列表'
+          Font.Color = 4469800
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
+          ParentFont = False
+          end
         object lstUnitPaths: TListBox
           Left = 148
-          Top = 418
+          Top = 250
           Width = 420
           Height = 96
           ItemHeight = 0
-          TabOrder = 13
+          TabOrder = 5
         end
         object edNewUnitPath: TEdit
           Left = 584
-          Top = 418
+          Top = 250
           Width = 300
           Height = 28
-          TabOrder = 14
+          TabOrder = 6
+          TextHint = '相对源码目录，例如 ..\common\src'
         end
         object btnAddPath: TButton
           Left = 584
-          Top = 452
-          Width = 96
+          Top = 284
+          Width = 88
           Height = 30
           Caption = '添加'
-          TabOrder = 15
+          TabOrder = 7
           OnClick = btnAddPathClick
         end
         object btnDelPath: TButton
-          Left = 688
-          Top = 452
-          Width = 120
+          Left = 680
+          Top = 284
+          Width = 92
           Height = 30
           Caption = '删除所选'
-          TabOrder = 16
+          TabOrder = 8
           OnClick = btnDelPathClick
+        end
+        object btnBrowsePath: TButton
+          Left = 780
+          Top = 284
+          Width = 104
+          Height = 30
+          Caption = '浏览…'
+          TabOrder = 9
+          OnClick = btnBrowsePathClick
         end
         object lblUnitPathHint: TLabel
           Left = 584
-          Top = 488
-          Width = 336
-          Height = 44
+          Top = 318
+          Width = 316
+          Height = 46
           AutoSize = False
-          Caption = '填相对该源码目录的路径，如 src；生成脚本时自动换算'
           WordWrap = True
-        end
-        object chkScan: TCheckBox
+          Caption = '也可以点“浏览…”直接选单元文件夹，会自动换算成相对源码目录的路径。'
+          Font.Color = 8680036
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
+          ParentFont = False
+          end
+        object btnAutoPaths: TButton
           Left = 148
-          Top = 524
-          Width = 450
-          Height = 24
-          Caption = '递归扫描子目录，把含源码的目录加进引用路径（scan）'
-          TabOrder = 17
+          Top = 354
+          Width = 190
+          Height = 32
+          Caption = '自动识别引用路径'
+          TabOrder = 10
+          OnClick = btnAutoPathsClick
         end
-        object lblScanDepth: TLabel
-          Left = 610
-          Top = 526
-          Width = 78
+        object lblAutoState: TLabel
+          Left = 350
+          Top = 360
+          Width = 540
           Height = 22
-          Caption = '扫描深度'
+          AutoSize = False
+          Caption = '添加目录时会自动扫描含 .pas 的子目录'
+          Font.Color = 8680036
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
+          ParentFont = False
         end
-        object seScanDepth: TSpinEdit
-          Left = 690
-          Top = 522
-          Width = 80
-          Height = 28
-          MaxValue = 32
-          MinValue = 0
-          TabOrder = 18
-          Value = 6
-        end
-        object btnApplyEdit: TButton
-          Left = 148
-          Top = 564
-          Width = 230
-          Height = 38
-          Caption = '✔ 保存修改到列表'
+        object lblSecAdv: TLabel
+          Left = 12
+          Top = 404
+          Width = 120
+          Height = 22
+          Caption = '高级选项'
+          Font.Color = 10507802
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
           Font.Style = [fsBold]
           ParentFont = False
-          TabOrder = 19
-          OnClick = btnApplyEditClick
+          end
+        object chkShowAdv: TCheckBox
+          Left = 148
+          Top = 402
+          Width = 460
+          Height = 24
+          Caption = '展开 / 收起（已填好默认值，一般不用改）'
+          TabOrder = 11
+          OnClick = chkShowAdvClick
         end
         object lblApplyHint: TLabel
-          Left = 398
-          Top = 562
-          Width = 526
-          Height = 66
+          Left = 12
+          Top = 438
+          Width = 900
+          Height = 24
           AutoSize = False
-          Caption = '修改右侧任何一项后，点左边的按钮保存到列表；“② 脚本预览”页的脚本会立刻重新生成。'
           WordWrap = True
+          Caption = '小提示：改完任何一项，点右上角“✔ 保存修改到列表”，“② 脚本预览”会立刻同步；不懂的项保持默认即可。'
+          Font.Color = 8680036
+          Font.Height = -16
+          Font.Name = 'Microsoft YaHei UI'
+          ParentFont = False
+          end
+        object pnlAdv: TPanel
+          Left = 0
+          Top = 436
+          Width = 936
+          Height = 240
+          BevelOuter = bvNone
+          Color = clWhite
+          ParentBackground = False
+          TabOrder = 14
+          Visible = False
+          object lblDepth: TLabel
+            Left = 12
+            Top = 8
+            Width = 126
+            Height = 22
+            Caption = '递归深度 depth'
+            Font.Color = 4469800
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object seDepth: TSpinEdit
+            Left = 148
+            Top = 4
+            Width = 90
+            Height = 28
+            MaxValue = 32
+            MinValue = 0
+            TabOrder = 0
+            Value = 6
+          end
+          object lblDepthHint: TLabel
+            Left = 252
+            Top = 8
+            Width = 660
+            Height = 22
+            Caption = '向下找 .lpr / .dpr 的层数；0 = 只看本层'
+            Font.Color = 8680036
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object lblOutput: TLabel
+            Left = 12
+            Top = 35
+            Width = 126
+            Height = 22
+            Caption = '输出目录 output'
+            Font.Color = 4469800
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object edOutput: TEdit
+            Left = 148
+            Top = 31
+            Width = 176
+            Height = 28
+            TabOrder = 1
+            TextHint = '留空=放工程旁'
+          end
+          object btnBrowseOutput: TButton
+            Left = 332
+            Top = 30
+            Width = 72
+            Height = 30
+            Caption = '浏览…'
+            TabOrder = 2
+            OnClick = btnBrowseOutputClick
+          end
+          object lblOutputHint: TLabel
+            Left = 414
+            Top = 35
+            Width = 510
+            Height = 22
+            Caption = 'exe 放哪（相对源码目录，如 ..\bin）；留空=工程旁'
+            Font.Color = 8680036
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object lblIntDir: TLabel
+            Left = 12
+            Top = 62
+            Width = 126
+            Height = 22
+            Caption = '中间目录 intdir'
+            Font.Color = 4469800
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object edIntDir: TEdit
+            Left = 148
+            Top = 58
+            Width = 176
+            Height = 28
+            TabOrder = 3
+            TextHint = '留空=工程旁 build'
+          end
+          object btnBrowseIntDir: TButton
+            Left = 332
+            Top = 57
+            Width = 72
+            Height = 30
+            Caption = '浏览…'
+            TabOrder = 4
+            OnClick = btnBrowseIntDirClick
+          end
+          object lblIntDirHint: TLabel
+            Left = 414
+            Top = 62
+            Width = 510
+            Height = 22
+            Caption = '中间文件放哪（相对工程目录），如 ..\build'
+            Font.Color = 8680036
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object lblModes: TLabel
+            Left = 12
+            Top = 89
+            Width = 126
+            Height = 22
+            Caption = '构建模式 modes'
+            Font.Color = 4469800
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object edModes: TEdit
+            Left = 148
+            Top = 85
+            Width = 156
+            Height = 28
+            TabOrder = 5
+            TextHint = '如 Debug, Release'
+          end
+          object lblDefaultMode: TLabel
+            Left = 316
+            Top = 89
+            Width = 86
+            Height = 22
+            Caption = '默认模式'
+            Font.Color = 4469800
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object cboDefaultMode: TComboBox
+            Left = 406
+            Top = 85
+            Width = 108
+            Height = 28
+            ItemIndex = 0
+            TabOrder = 6
+            Text = 'Release'
+            Items.Strings = (
+              'Release'
+              'Debug')
+          end
+          object lblModesHint: TLabel
+            Left = 528
+            Top = 89
+            Width = 396
+            Height = 22
+            Caption = '配置名，逗号分隔，如 Debug, Release'
+            Font.Color = 8680036
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object lblTester: TLabel
+            Left = 12
+            Top = 116
+            Width = 126
+            Height = 22
+            Caption = '语法检查 tester'
+            Font.Color = 4469800
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object cboTester: TComboBox
+            Left = 148
+            Top = 112
+            Width = 252
+            Height = 28
+            Style = csDropDownList
+            ItemIndex = 0
+            TabOrder = 7
+            Items.Strings = (
+              '关闭（不生成 tester）'
+              '跟随工程目标 on'
+              '两边都做 both'
+              '只做 Delphi'
+              '只做 Lazarus')
+          end
+          object lblTesterHint: TLabel
+            Left = 414
+            Top = 116
+            Width = 510
+            Height = 22
+            Caption = 'tester = 只编译不运行的检查工程，查语法与引用'
+            Font.Color = 8680036
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object lblEmitPaths: TLabel
+            Left = 12
+            Top = 143
+            Width = 126
+            Height = 22
+            Caption = 'Delphi 搜索路径'
+            Font.Color = 4469800
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object cboEmitPaths: TComboBox
+            Left = 148
+            Top = 139
+            Width = 252
+            Height = 28
+            Style = csDropDownList
+            ItemIndex = 0
+            TabOrder = 8
+            Items.Strings = (
+              '自动 auto（Delphi 不写路径）'
+              '写入 .dproj on'
+              '永不写入 off')
+          end
+          object lblEmitPathsHint: TLabel
+            Left = 414
+            Top = 143
+            Width = 510
+            Height = 22
+            Caption = 'auto=不写；on=写相对路径；off=永不写'
+            Font.Color = 8680036
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object lblDefines: TLabel
+            Left = 12
+            Top = 170
+            Width = 126
+            Height = 22
+            Caption = '条件定义 define'
+            Font.Color = 4469800
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object edDefines: TEdit
+            Left = 148
+            Top = 166
+            Width = 320
+            Height = 28
+            TabOrder = 9
+            TextHint = '如 DEBUG, TEST_MODE'
+          end
+          object lblDefinesHint: TLabel
+            Left = 482
+            Top = 170
+            Width = 440
+            Height = 22
+            Caption = '逗号分隔，如 DEBUG, TEST_MODE；可留空'
+            Font.Color = 8680036
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object chkScan: TCheckBox
+            Left = 148
+            Top = 197
+            Width = 450
+            Height = 24
+            Caption = '递归扫描子目录，把含源码的目录加进引用路径（scan）'
+            TabOrder = 10
+          end
+          object lblScanDepth: TLabel
+            Left = 610
+            Top = 199
+            Width = 78
+            Height = 22
+            Caption = '扫描深度'
+            Font.Color = 4469800
+            Font.Height = -16
+            Font.Name = 'Microsoft YaHei UI'
+            ParentFont = False
+            end
+          object seScanDepth: TSpinEdit
+            Left = 690
+            Top = 195
+            Width = 80
+            Height = 28
+            MaxValue = 32
+            MinValue = 0
+            TabOrder = 11
+            Value = 6
+          end
         end
       end
     end
@@ -923,7 +1162,7 @@ object frmMain: TfrmMain
           Width = 184
           Height = 22
           Anchors = [akTop, akRight]
-          Caption = '给后两个按钮用'
+          Caption = '供后两个按钮使用'
         end
         object lblRunHint: TLabel
           Left = 12
