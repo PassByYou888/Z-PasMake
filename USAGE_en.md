@@ -288,34 +288,51 @@ Script plus tree build:
 <temp>\Z-PasMake\bin\pmmake_gui.exe
 ```
 
-A real LCL form (`gui\PM.UI.Main.lfm` + `PM.UI.Main.pas`; every control has `Anchors` so resizing the window reflows the layout):
+A Chinese-language visual workbench. The layout is in `gui\PM.UI.Main.lfm` (four tabs), the logic in `PM.UI.Main.pas`,
+`PM.UI.Session.pas`, `PM.UI.Worker.pas`, and the guide text in `PM.UI.Guide.inc`; every control uses `Anchors`, so resizing reflows the layout.
 
-1. Type a `.pms` in **Script file** or pick it with **Browse**.
-2. Choose the build mode in **Mode** (`(project default)` / `Debug` / `Release`).
-3. **Preview** is a dry run; **Generate** writes the project files.
-4. Tick **Build after write** to compile right after generating; **Dry run** and **Verbose log** control verbosity.
-5. **Check tools** runs the same check as `--doctor`; **Copy report** / **Save report** export the report.
-6. The bottom status line shows the last result.
+**First run in four steps:**
 
-Unattended use (automated verification / screenshot self-test):
+1. Look at the compiler indicator in the header; press the environment check button for the full report.
+2. On tab 1 press **Add folder...** and pick a source root. Every field on the right has a short Chinese hint; keep the defaults and
+   check that the unit search paths cover shared units. Press **Save changes to list** after every edit.
+3. Open tab 2 and review the generated `.pms` script. It defaults to `pmmake.pms` in the first folder and can be moved with the browse button.
+4. Open tab 3: press **Dry-run preview** to confirm how many projects were detected, then **Generate project files** or **Generate and build**.
+
+**Tab highlights:**
+
+- Tab 1: add any number of folders; removing a folder never deletes files; save/load the whole list as a `.pmw` file.
+  Fields: kind, targets, existing-project policy, depth, output/intermediate dir, build modes, tester, emitpaths, defines, unit search paths, scan and scan depth.
+- Tab 2: refresh, copy and save the script; **Open external script...** switches to a hand-written `.pms` and **Back to list mode** returns.
+  The generated script carries Chinese comments and is fully compatible with the `pmmake.exe` command line.
+- Tab 3: dry run (`--dry-run`), generate, generate and build, build existing projects in a folder (`--build-tree`),
+  syntax check with a compile-only tester (`--tester`), environment check (`--doctor`). Options cover build mode, rebuild,
+  parallel jobs, keeping the tester temp folder, the environment gate and the working folder. The log can be copied, saved or cleared.
+- Tab 4: the built-in guide (80+ lines): what the tool does, the four-step first run, every parameter, buttons versus switches, FAQ and tips.
+
+Unattended use (automated verification / screenshot self-tests):
 
 ```bat
 pmmake_gui.exe --doctor --shot=<temp>\gui_doctor.bmp
-pmmake_gui.exe --preview --generate=examples\pack\pack.pms --shot=<temp>\gui_gen.bmp
-pmmake_gui.exe --generate=examples\pack\pack.pms --build --mode=Release --ignore-env
+pmmake_gui.exe --add-dir=examples\hello --out=<temp>\pmmake.pms --write-script --run=dry --page=0 --shot=<temp>\gui_dirs.bmp
+pmmake_gui.exe --generate=examples\pack\pack.pms --run=build --mode=Release --ignore-env --page=2 --shot=<temp>\gui_run.bmp
 ```
 
-| Switch | Action |
-|---|---|
-| `--doctor` | Click **Check tools** and fill the memo with the report |
-| `--report=<file>` | Save the report to a file (implies `--doctor`) |
-| `--generate=<script>` | Fill in `<script>` and click **Generate** |
-| `--preview` | Click **Preview** before generating |
-| `--build` | Tick **Build after write** |
-| `--mode=<name>` | Select the build mode |
-| `--ignore-env` | Bypass the environment gate |
-| `--shot=<file.bmp>` | Save a screenshot plus `<file.bmp>.txt` trace, then exit |
-| `--wait=<ms>` | Keep the window on screen for `<ms>` ms before exiting |
+- **`--doctor`**: run the environment check and fill the log with the report.
+- **`--report=<file>`**: save the whole log to a file (implies `--doctor`).
+- **`--generate=<script>`**: switch to external script mode, load `<script>` and run `--run=` (generate by default).
+- **`--preview` / `--build`**: same as `--run=dry` / `--run=build`.
+- **`--mode=<name>`**: select the build mode (`Debug` / `Release`).
+- **`--ignore-env`**: bypass the environment gate.
+- **`--add-dir=<dir>`**: add one folder; may be repeated.
+- **`--out=<file.pms>`**: set the script save path.
+- **`--write-script`**: write the script to disk.
+- **`--run=dry|gen|build|tree|tester|doctor`**: run the matching button action.
+- **`--rundir=<dir>`**: working folder for tree / tester.
+- **`--load-session=<file.pmw>` / `--save-session=<file.pmw>`**: load / save the workbench configuration.
+- **`--page=<0..3>`**: switch to a tab at the end.
+- **`--shot=<file.bmp>`**: save a screenshot plus `<file.bmp>.txt` trace, then exit.
+- **`--wait=<ms>`**: keep the window on screen for `<ms>` ms before exiting.
 
 ---
 

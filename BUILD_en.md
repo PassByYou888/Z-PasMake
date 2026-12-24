@@ -59,7 +59,7 @@ msbuild -version
 ## 2. Dependencies
 
 1. **PM runtime library is vendored**: the `src\` folder already contains `PM.*.pas` and `PM.Define.inc`. No separate Z library download is needed, and nothing outside the repository is referenced.
-2. **Lazarus LCL dependency**: `gui\pmmake_gui.lpi` uses the LCL component library bundled with Lazarus; no extra package manager or third-party component is required.
+2. **Lazarus LCL dependency**: `gui\pmmake_gui.lpi` uses the LCL component library bundled with Lazarus; no extra package manager or third-party component is required. Units used by the workbench such as `PM.PascalStrings` and `PM.Status` ship in the repository `src\` folder, so no separate zCore checkout or global unit path is needed.
 3. **Delphi search-path dependency**: `pmmake.pms` sets `emitpaths = on`, so the generated `cli\pmmake.dproj` carries the relative search path `DCC_UnitSearchPath = ..\src`. No global Delphi library path needs to be configured.
 4. **No `make.cmd` dependency**: all compile, generate, and check operations are performed with the explicit commands below.
 5. **The two toolchains are independent**: Lazarus alone can build `.lpi` files and the Lazarus CLI/GUI; Delphi alone can build `.dproj` files and the Delphi CLI. To generate both kinds of project files without compiling them on a machine with only one toolchain, pass `--ignore-env`.

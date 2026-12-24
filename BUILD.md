@@ -59,7 +59,7 @@ msbuild -version
 ## 2. 依赖说明
 
 1. **PM 基础库随仓库分发**：`src\` 目录已经包含 `PM.*.pas` 和 `PM.Define.inc`，不需要另外下载 Z 库，也不依赖仓库之外的绝对路径。
-2. **Lazarus LCL 依赖**：`gui\pmmake_gui.lpi` 使用 Lazarus 自带的 LCL 组件库；安装 Lazarus 时已自带，不需要额外包管理器或第三方组件。
+2. **Lazarus LCL 依赖**：`gui\pmmake_gui.lpi` 使用 Lazarus 自带的 LCL 组件库；安装 Lazarus 时已自带，不需要额外包管理器或第三方组件。工作台用到的 `PM.PascalStrings`、`PM.Status` 等单元也随仓库 `src\` 分发，不需要另装 zCore 或配置全局单元路径。
 3. **Delphi 搜索路径依赖**：`pmmake.pms` 中设置了 `emitpaths = on`，所以生成的 `cli\pmmake.dproj` 带有相对搜索路径 `DCC_UnitSearchPath = ..\src`；不需要配置全局 Delphi 库路径。
 4. **不依赖 `make.cmd`**：所有编译、生成、检查操作都可以用下面的逐行命令完成。
 5. **两种工具链互相独立**：只装了 Lazarus 可以构建 `.lpi` 和 Lazarus 版 CLI/GUI；只装了 Delphi 可以构建 `.dproj` 和 Delphi 版 CLI。要同时生成两类工程文件但暂时不编译，可在生成时加 `--ignore-env`。

@@ -172,40 +172,78 @@ pmmake scans the given directory for `.pas` / `.pp`, generates testers in a temp
 
 ## GUI reference (`pmmake_gui.exe`)
 
-The window is a real LCL form designed in `gui\PM.UI.Main.lfm` (every child
-control uses `Anchors` so resizing the window reflows the layout).
+`pmmake_gui.exe` is a Chinese-language visual workbench: pick folders, press buttons, and a batch of Pascal sources turns into
+`.lpi` / `.dproj` files that can be compiled and syntax-checked right away. The layout lives in `gui\PM.UI.Main.lfm` (four tabs);
+the logic lives in `PM.UI.Main.pas`, `PM.UI.Session.pas`, `PM.UI.Worker.pas`; the guide text lives in `PM.UI.Guide.inc`.
+The layout reflows through anchors when the window is resized.
 
-- **Script file** / **Browse** – pick the `.pms` to work on
-- **Mode** – `(project default)`, `Debug`, `Release`
-- **Preview** – dry run: parse and report what would be written, write nothing
-- **Generate** – write the project files; with **Build after write** ticked it
-  also compiles each project
-- **Dry run** / **Verbose log** / **Build after write** – options
-- **Check tools** – run the same environment check as `pmmake --doctor` and
-  show the full report
-- **Copy report** / **Save report** – copy the memo text to the clipboard or
-  save it to a file
-- Status line at the bottom reports the last result
+The four tabs follow the workflow: (1) pick folders, (2) inspect the script, (3) run, (4) read the guide.
+The header shows the detected compilers; the status bar at the bottom reports the outcome of every action.
 
-Unattended switches (used for automated verification and headless runs):
+**Tab 1 - Folders and parameters**: the left list holds the added project folders; the right side edits the selected folder, each field with a one-line Chinese hint.
 
-**`--doctor`**: Effect: Click **Check tools** and fill the memo with the report.
+- **Add folder...**: pick a Pascal source root; its `src` subfolder is added to the unit search path automatically. Add as many folders as needed.
+- **Remove selected**: drop the folder from the list (never touches files on disk).
+- **Load config... / Save config...**: store the whole folder list and its parameters in a `.pmw` file and reload it later.
+- Right side: source folder, project kind (auto by default), targets (both / lpi only / dproj only), existing project policy (correct / keep / replace),
+  depth, output dir, intermediate dir, build modes and default mode, syntax check (tester), Delphi search paths (emitpaths),
+  defines, unit search paths, recursive scan and scan depth.
+- Press **Save changes to list** after editing; the list and the script preview refresh immediately.
 
-**`--report=<file>`**: Effect: Save the memo text to `<file>` (implies `--doctor`).
+**Tab 2 - Script preview**: the `.pms` script generated from the folder list, with Chinese comments; it can be fed to `pmmake.exe` with identical results.
 
-**`--generate=<script>`**: Effect: Put `<script>` in the edit box and click **Generate**.
+- The script path defaults to `pmmake.pms` in the first folder; change it with the browse button.
+- Refresh, copy and save buttons recompute, copy or write the script.
+- **Open external script...** switches to a hand-written `.pms` (for example the scripts shipped with the examples); **Back to list mode** returns to auto generation.
 
-**`--preview`**: Effect: Click **Preview** before generating.
+**Tab 3 - Run and check**: every action runs in a background thread, the log scrolls live, and the status bar reports the result.
 
-**`--build`**: Effect: Tick **Build after write** before generating.
+- **Dry-run preview**: parse only, write nothing (`--dry-run`).
+- **Generate project files**: write `.lpi` / `.dproj` into the source folders.
+- **Generate and build**: write, then compile with lazbuild / msbuild.
+- **Build existing projects in folder**: skip generation and build the existing project files in parallel (`--build-tree`).
+- **Syntax check (compile only)**: generate a temporary tester, compile it and never run it (`--tester`); the temp folder is removed afterwards.
+- **Environment check**: probe FPC, Lazarus, Delphi and msbuild (`--doctor`).
+- Options: build mode (follow script / Debug / Release), full rebuild, parallel jobs, keep tester temp folder, ignore environment gate, and the working folder for the last two buttons.
+- The log bar offers copy, save and clear.
 
-**`--mode=<name>`**: Effect: Select the build mode before generating.
+**Tab 4 - Guide**: 80+ lines of Chinese documentation: what the tool does, the four-step first run, what every parameter means, buttons versus command line, FAQ and tips.
 
-**`--ignore-env`**: Effect: Write project files even if this machine cannot build them.
+Unattended switches (for automated verification and screenshot self-tests; the original switches keep working and the new ones are listed after them):
 
-**`--shot=<file.bmp>`**: Effect: Save the window image to `<file.bmp>` and a trace to `<file.bmp>.txt`, then exit.
+**`--shot=<file.bmp>`**: Effect: save the window image to `<file.bmp>` plus a `<file.bmp>.txt` trace (`page=`, `entries=`, `status=`, `log_lines=` and each command result), then exit.
 
-**`--wait=<ms>`**: Effect: Keep the window on screen for `<ms>` milliseconds before exiting.
+**`--wait=<ms>`**: Effect: keep the window on screen for `<ms>` milliseconds before exiting.
+
+**`--doctor`**: Effect: click the environment check and fill the log with the report.
+
+**`--report=<file>`**: Effect: save the whole log to `<file>` (implies `--doctor`).
+
+**`--generate=<script>`**: Effect: switch to external script mode, load `<script>` and run the action requested by `--run=` (generate by default).
+
+**`--preview`** / **`--build`**: Effect: same as `--run=dry` / `--run=build`.
+
+**`--mode=<name>`**: Effect: select the build mode (`Debug` / `Release`).
+
+**`--ignore-env`**: Effect: write project files even if this machine cannot build them.
+
+**`--add-dir=<dir>`**: Effect: add a folder to the list, like pressing **Add folder...**; may be repeated.
+
+**`--out=<file.pms>`**: Effect: set the script save path.
+
+**`--write-script`**: Effect: write the script to disk.
+
+**`--run=dry|gen|build|tree|tester|doctor`**: Effect: run the matching button action.
+
+**`--rundir=<dir>`**: Effect: set the working folder for `tree` / `tester`.
+
+**`--load-session=<file.pmw>`** / **`--save-session=<file.pmw>`**: Effect: load / save the workbench configuration.
+
+**`--page=<0..3>`**: Effect: switch to the given tab at the end (0 folders, 1 script, 2 run, 3 guide).
+
+**`--auto`**: Effect: legacy switch, ignored.
+
+Screenshots of all four tabs are at the end of this file.
 
 ---
 
@@ -433,3 +471,16 @@ Classified by source files:
 ## About the author
 
 **Lao Zhang (QQ: 600585)** — independent developer (PassByYou888), maintaining the Z-family open-source projects. Projects and feedback: <https://github.com/PassByYou888>.
+
+---
+
+## Workbench screenshots
+
+- Tab 1, folders and parameters: added folders on the left, all parameters with hints on the right.
+  ![](docs/gui/01_dirs.png)
+- Tab 2, script preview: the generated .pms script, reusable from the command line.
+  ![](docs/gui/02_script.png)
+- Tab 3, run and check: background generation and build, live log and status bar.
+  ![](docs/gui/03_run.png)
+- Tab 4, guide: the built-in documentation.
+  ![](docs/gui/04_guide.png)

@@ -288,34 +288,45 @@ end
 <temp>\Z-PasMake\bin\pmmake_gui.exe
 ```
 
-窗口是真正的 LCL 窗体（`gui\PM.UI.Main.lfm` + `PM.UI.Main.pas`，所有控件带 `Anchors`，缩放窗口时自动重排）：
+中文图形工作台，界面在 `gui\PM.UI.Main.lfm`（四个标签页），逻辑在 `PM.UI.Main.pas`、`PM.UI.Session.pas`、`PM.UI.Worker.pas`，引导文案在 `PM.UI.Guide.inc`；控件全部带 `Anchors`，缩放窗口自动重排。
 
-1. **Script file** 输入或 **Browse** 选择 `.pms`（默认支持选择后直接预览/生成）。
-2. **Mode** 选择 `(project default)` / `Debug` / `Release`。
-3. **Preview** 只做试运行；**Generate** 正式写出工程文件。
-4. 需要写完即编译时勾选 **Build after write**，并按需设置 **Dry run**、**Verbose log**。
-5. **Check tools** 运行与 `--doctor` 相同的检查；**Copy report** / **Save report** 导出报告。
-6. 底部状态栏显示最近一次结果。
+**第一次用，照着四步走：**
 
-无人值守（自动化验证/截图自检）：
+1. 看右上角的“编译器：…”。想知道细节就点 **环境自检**（或到“③ 运行与检查”页点同名按钮）。
+2. 到“① 目录与参数”页点 **＋ 添加目录…**，选中源码根目录。右侧每项都有中文说明；新手保持默认，只需检查“单元引用路径”是否覆盖公共单元目录。改完任何一项都点 **✔ 保存修改到列表**。
+3. 切到“② 脚本预览”，看一眼自动生成的 `.pms` 脚本。默认保存在第一个目录下的 `pmmake.pms`，也可点“选择保存位置…”换地方。
+4. 切到“③ 运行与检查”：先点 **▶ 试运行预览** 确认识别到的工程数量，再点 **生成工程文件** 或 **生成并编译**。
+
+**各页要点：**
+
+- ① 目录与参数：可连续添加多个目录；**移除所选目录** 只删列表项不删文件；**保存配置… / 载入配置…** 把整个列表存成 `.pmw`。右侧参数包括 kind、生成对象、已有工程策略、深度、输出/中间目录、构建模式、tester、emitpaths、define、单元引用路径、scan 与扫描深度。
+- ② 脚本预览：**刷新预览**、**复制脚本**、**保存脚本到磁盘**；**打开外部脚本…** 切到一份手写的 `.pms`，**回到目录列表生成** 切回自动模式。生成的脚本带中文注释，与命令行 `pmmake.exe` 完全兼容。
+- ③ 运行与检查：**▶ 试运行预览**（`--dry-run`）、**生成工程文件**、**生成并编译**、**编译目录内已有工程**（`--build-tree`）、**语法检查（只编译不运行）**（`--tester`）、**环境自检**（`--doctor`）。可设模式、全量重建、并行任务数、保留 tester 临时目录、忽略环境闸门和操作目录；日志可复制、保存、清空。
+- ④ 使用引导：内置 80 多行中文说明（三件事、四步走、每个参数、按钮与命令行对照、常见问题、小技巧）。
+
+无人值守（自动化验证 / 截图自检）：
 
 ```bat
 pmmake_gui.exe --doctor --shot=<temp>\gui_doctor.bmp
-pmmake_gui.exe --preview --generate=examples\pack\pack.pms --shot=<temp>\gui_gen.bmp
-pmmake_gui.exe --generate=examples\pack\pack.pms --build --mode=Release --ignore-env
+pmmake_gui.exe --add-dir=examples\hello --out=<temp>\pmmake.pms --write-script --run=dry --page=0 --shot=<temp>\gui_dirs.bmp
+pmmake_gui.exe --generate=examples\pack\pack.pms --run=build --mode=Release --ignore-env --page=2 --shot=<temp>\gui_run.bmp
 ```
 
-| 开关 | 动作 |
-|---|---|
-| `--doctor` | 点 **Check tools** 并把报告填进文本框 |
-| `--report=<file>` | 保存报告到文件（隐含 `--doctor`） |
-| `--generate=<script>` | 填入选定脚本并点 **Generate** |
-| `--preview` | 先生成前先执行 **Preview** |
-| `--build` | 勾选 **Build after write** |
-| `--mode=<name>` | 选择构建模式 |
-| `--ignore-env` | 忽略环境闸门 |
-| `--shot=<file.bmp>` | 截图并写 `<file.bmp>.txt` 轨迹后退出 |
-| `--wait=<ms>` | 退出前在屏幕停留指定毫秒 |
+- **`--doctor`**：点“环境自检”并把报告填进日志区。
+- **`--report=<file>`**：保存日志全文到文件（隐含 `--doctor`）。
+- **`--generate=<script>`**：切到外部脚本并填入 `<script>`，再执行 `--run=`（默认生成）。
+- **`--preview` / `--build`**：等价于 `--run=dry` / `--run=build`。
+- **`--mode=<name>`**：选择构建模式（`Debug` / `Release`）。
+- **`--ignore-env`**：忽略环境闸门。
+- **`--add-dir=<dir>`**：添加一个目录，可重复多次。
+- **`--out=<file.pms>`**：设置脚本保存位置。
+- **`--write-script`**：把脚本写入磁盘。
+- **`--run=dry|gen|build|tree|tester|doctor`**：依次执行对应按钮的动作。
+- **`--rundir=<dir>`**：设置“操作目录”（给 tree / tester 用）。
+- **`--load-session=<file.pmw>` / `--save-session=<file.pmw>`**：载入 / 保存工作台配置。
+- **`--page=<0..3>`**：最后切到指定标签页。
+- **`--shot=<file.bmp>`**：截图并写 `<file.bmp>.txt` 轨迹后退出。
+- **`--wait=<ms>`**：退出前在屏幕停留指定毫秒。
 
 ---
 

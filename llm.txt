@@ -39,7 +39,8 @@ It writes or surgically corrects the project files, and can immediately build th
 
 ```
 cli\                      pmmake command line front end (.lpr / .dpr / .dproj / .lpi)
-gui\                      pmmake GUI front end (LCL: PM.UI.Main.lfm + PM.UI.Main.pas, .lpi)
+gui\                      pmmake GUI workbench (LCL: PM.UI.Main.lfm + .pas, PM.UI.Session/Worker.pas, PM.UI.Guide.inc, .lpi)
+docs\gui\                 workbench screenshots (four tabs)
 src\                      tool and vendored PM runtime units (PM.*.pas / PM.Define.inc)
 examples\hello\           one console program, generated twice (.lpi and .dproj)
 examples\lclapp\          Lazarus LCL window, .lfm + .pas
@@ -70,7 +71,7 @@ The PM runtime units in `src\` are part of the repository; no project file or sc
 - `--build`, `--mode=NAME`, `--rebuild`, `--build-tree=<dir>` with `--jobs`, `--target`, `--depth`, `--log-dir`
 - Compile-only testers: script `tester = off|on|both|delphi|lazarus` plus `testerdir` / `testername` generates `tester.dpr`+`.dproj` and/or `tester.lpr`+`.lpi` whose `uses` clause covers all project units; `tester = on` follows project targets, `both` forces both compilers, unit-only libraries work without a main source. `--tester=<dir> [--target=lpi|dproj|both] [--tester-keep]` silently scans a folder, generates temporary testers, compiles them and cleans up; testers are never executed.
 - `--doctor` toolchain report (FPC, Lazarus, Delphi, dcc, msbuild) and `--report=<file>`
-- GUI (LCL form, anchors on every control) with Preview / Generate / Mode / Build after write / Dry run / Verbose log / Check tools / Copy report / Save report, plus unattended switches
+- GUI workbench (Chinese LCL form, four tabs in `gui\PM.UI.Main.lfm`: folders and parameters, script preview, run and check, guide; logic in PM.UI.Main.pas, PM.UI.Session.pas, PM.UI.Worker.pas; guide text in PM.UI.Guide.inc). Actions: dry run, generate, generate and build, build existing projects in a folder, compile-only tester, environment check; per-folder parameters, script generation to .pms, save/load .pmw sessions, live log, built-in guide
 
 ## Quick start (Windows)
 
@@ -232,14 +233,20 @@ corrected=0 kept=0            (only when a discover pass ran)
 
 | Switch | Effect |
 |---|---|
-| `--doctor` | Click **Check tools** and fill the memo with the report. |
-| `--report=<file>` | Save the memo text to `<file>` (implies `--doctor`). |
-| `--generate=<script>` | Put `<script>` in the edit box and click **Generate**. |
-| `--preview` | Click **Preview** before generating. |
-| `--build` | Tick **Build after write** before generating. |
-| `--mode=<name>` | Select the build mode before generating. |
+| `--doctor` | Run the environment check and fill the log with the report. |
+| `--report=<file>` | Save the whole log to `<file>` (implies `--doctor`). |
+| `--generate=<script>` | Switch to external script mode, load `<script>` and run `--run=` (generate by default). |
+| `--preview` / `--build` | Same as `--run=dry` / `--run=build`. |
+| `--mode=<name>` | Select the build mode. |
 | `--ignore-env` | Write project files even if this machine cannot build them. |
-| `--shot=<file.bmp>` | Save window image to `<file.bmp>` and trace to `<file.bmp>.txt`, then exit. |
+| `--add-dir=<dir>` | Add a folder to the list; may be repeated. |
+| `--out=<file.pms>` | Set the script save path. |
+| `--write-script` | Write the script to disk. |
+| `--run=dry\|gen\|build\|tree\|tester\|doctor` | Run the matching button action. |
+| `--rundir=<dir>` | Working folder for tree / tester. |
+| `--load-session=<file.pmw>` / `--save-session=<file.pmw>` | Load / save the workbench configuration. |
+| `--page=<0..3>` | Switch to a tab at the end: 0 folders, 1 script, 2 run, 3 guide. |
+| `--shot=<file.bmp>` | Save window image to `<file.bmp>` plus `<file.bmp>.txt` trace, then exit. |
 | `--wait=<ms>` | Keep the window on screen for `<ms>` ms before exiting. |
 
 ## Examples and verification status
