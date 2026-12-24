@@ -294,21 +294,27 @@ A Chinese-language visual workbench. The layout is in `gui\PM.UI.Main.lfm` (four
 **First run in four steps:**
 
 1. Look at the compiler indicator in the header; press the environment check button for the full report.
-2. On tab 1 press **Add folder...** and pick a source root. Every field on the right has a short Chinese hint; keep the defaults and
-   check that the unit search paths cover shared units. Press **Save changes to list** after every edit.
+2. On tab 1 press **Add folder...** and pick a source root. The right side shows only four basic settings with defaults already filled;
+   unit search paths are detected automatically (subfolders within two levels that contain `.pas`, `src` first) and can be extended with
+   **Detect unit paths** or the **Browse...** button. Press **Save changes to list** (top right) after every edit; open the
+   **Advanced options** section only when you need depth, output dirs, modes, tester or emitpaths.
 3. Open tab 2 and review the generated `.pms` script. It defaults to `pmmake.pms` in the first folder and can be moved with the browse button.
 4. Open tab 3: press **Dry-run preview** to confirm how many projects were detected, then **Generate project files** or **Generate and build**.
 
 **Tab highlights:**
 
 - Tab 1: add any number of folders; removing a folder never deletes files; save/load the whole list as a `.pmw` file.
-  Fields: kind, targets, existing-project policy, depth, output/intermediate dir, build modes, tester, emitpaths, defines, unit search paths, scan and scan depth.
+  Only basic settings (source folder, kind, targets, existing-project policy) are visible by default; browse buttons next to the source folder,
+  unit path, output dir and intermediate dir convert a picked folder into a path relative to the source root.
+  Unit paths are detected on add and can be rescanned with **Detect unit paths**. Depth, output/intermediate dirs, build modes, tester,
+  emitpaths, defines and scan live in the collapsed **Advanced options** panel; **Reset recommended defaults** restores them while keeping
+  the source folder and unit paths.
 - Tab 2: refresh, copy and save the script; **Open external script...** switches to a hand-written `.pms` and **Back to list mode** returns.
   The generated script carries Chinese comments and is fully compatible with the `pmmake.exe` command line.
 - Tab 3: dry run (`--dry-run`), generate, generate and build, build existing projects in a folder (`--build-tree`),
   syntax check with a compile-only tester (`--tester`), environment check (`--doctor`). Options cover build mode, rebuild,
   parallel jobs, keeping the tester temp folder, the environment gate and the working folder. The log can be copied, saved or cleared.
-- Tab 4: the built-in guide (80+ lines): what the tool does, the four-step first run, every parameter, buttons versus switches, FAQ and tips.
+- Tab 4: the built-in guide (96 lines): what the tool does, the four-step first run, every parameter, buttons versus switches, FAQ and tips.
 
 Unattended use (automated verification / screenshot self-tests):
 
@@ -331,6 +337,7 @@ pmmake_gui.exe --generate=examples\pack\pack.pms --run=build --mode=Release --ig
 - **`--rundir=<dir>`**: working folder for tree / tester.
 - **`--load-session=<file.pmw>` / `--save-session=<file.pmw>`**: load / save the workbench configuration.
 - **`--page=<0..3>`**: switch to a tab at the end.
+- **`--show-adv`**: expand the Advanced options panel automatically (used to screenshot the expanded layout).
 - **`--shot=<file.bmp>`**: save a screenshot plus `<file.bmp>.txt` trace, then exit.
 - **`--wait=<ms>`**: keep the window on screen for `<ms>` ms before exiting.
 

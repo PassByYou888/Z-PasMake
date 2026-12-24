@@ -12,7 +12,7 @@
 - Verified environment: Windows x64, Lazarus 4.8 + FPC 3.2.2 (`lazbuild`), Delphi 37.0 Win64 (`msbuild`)
 - Outputs: `.lpi` (Lazarus / FPC) and `.dproj` (Delphi / msbuild / dcc32 / dcc64), generated beside the main source file
 - Two front ends built from the same engine: `cli\pmmake.exe` (console) and `gui\pmmake_gui.exe` (LCL form designed in `gui\PM.UI.Main.lfm` + `PM.UI.Main.pas`)
-- Unattended GUI switches: `--doctor`, `--report`, `--generate`, `--preview`, `--build`, `--mode`, `--ignore-env`, `--shot`, `--wait`
+- Unattended GUI switches: `--doctor`, `--report`, `--generate`, `--preview`, `--build`, `--mode`, `--ignore-env`, `--add-dir`, `--out`, `--write-script`, `--run`, `--rundir`, `--load-session`, `--save-session`, `--page`, `--show-adv`, `--shot`, `--wait`
 - Build guide: `BUILD.md` (Chinese) / `BUILD_en.md` (English) — requirements, official download links, dependencies, and line-by-line `lazbuild` / `msbuild` commands; default output root `C:\Temp\Z-PasMake`
 - No IDL, no runtime, no external packages: one native executable
 - Script language: line oriented, `set` variables + `${name}` expansion, `include`, `defaults`, `project`, `enumerate`, `discover`
@@ -39,7 +39,7 @@ It writes or surgically corrects the project files, and can immediately build th
 
 ```
 cli\                      pmmake command line front end (.lpr / .dpr / .dproj / .lpi)
-gui\                      pmmake GUI workbench (LCL: PM.UI.Main.lfm + .pas, PM.UI.Session/Worker.pas, PM.UI.Guide.inc, .lpi)
+gui\                      pmmake GUI workbench (LCL: PM.UI.Main.lfm + .pas, PM.UI.Session/Worker.pas, PM.UI.Guide.inc; browse buttons, auto-detected unit paths, collapsed advanced options), .lpi)
 docs\gui\                 workbench screenshots (four tabs)
 src\                      tool and vendored PM runtime units (PM.*.pas / PM.Define.inc)
 examples\hello\           one console program, generated twice (.lpi and .dproj)

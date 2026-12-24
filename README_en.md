@@ -182,13 +182,14 @@ The header shows the detected compilers; the status bar at the bottom reports th
 
 **Tab 1 - Folders and parameters**: the left list holds the added project folders; the right side edits the selected folder, each field with a one-line Chinese hint.
 
-- **Add folder...**: pick a Pascal source root; its `src` subfolder is added to the unit search path automatically. Add as many folders as needed.
+- **Add folder...**: pick a Pascal source root; every subfolder within two levels that contains `.pas` files (`src` first) is added to the unit search path automatically. Add as many folders as needed.
 - **Remove selected**: drop the folder from the list (never touches files on disk).
 - **Load config... / Save config...**: store the whole folder list and its parameters in a `.pmw` file and reload it later.
-- Right side: source folder, project kind (auto by default), targets (both / lpi only / dproj only), existing project policy (correct / keep / replace),
-  depth, output dir, intermediate dir, build modes and default mode, syntax check (tester), Delphi search paths (emitpaths),
-  defines, unit search paths, recursive scan and scan depth.
-- Press **Save changes to list** after editing; the list and the script preview refresh immediately.
+- The right side shows only four **Basic settings** by default: source folder, project kind (auto by default), targets (both / lpi only / dproj only), existing project policy (correct / keep / replace). Defaults are pre-filled, so picking the source folder is enough to start.
+- **Browse... buttons**: source folder, unit search path, output dir and intermediate dir each have a browse button that picks a folder and converts it to a path relative to the source root (falls back to an absolute path with a notice across drives).
+- Unit search paths: detected automatically when a folder is added; **Detect unit paths** rescans and merges new entries; the edit box accepts manual entries (for example `..\common\src`) with **Add** / **Remove selected** / **Browse...**.
+- **Advanced options** (collapsed by default, toggle with Expand / Collapse): depth, output dir, intermediate dir, build modes and default mode, syntax check (tester), Delphi search paths (emitpaths), defines, recursive scan and scan depth. The **Reset recommended defaults** button restores the recommended values while keeping the source folder and unit paths.
+- Press **Save changes to list** (top right) after editing; the list and the script preview refresh immediately.
 
 **Tab 2 - Script preview**: the `.pms` script generated from the folder list, with Chinese comments; it can be fed to `pmmake.exe` with identical results.
 
@@ -207,7 +208,7 @@ The header shows the detected compilers; the status bar at the bottom reports th
 - Options: build mode (follow script / Debug / Release), full rebuild, parallel jobs, keep tester temp folder, ignore environment gate, and the working folder for the last two buttons.
 - The log bar offers copy, save and clear.
 
-**Tab 4 - Guide**: 80+ lines of Chinese documentation: what the tool does, the four-step first run, what every parameter means, buttons versus command line, FAQ and tips.
+**Tab 4 - Guide**: 96 lines of Chinese documentation: what the tool does, the four-step first run, what every parameter means, buttons versus command line, FAQ and tips.
 
 Unattended switches (for automated verification and screenshot self-tests; the original switches keep working and the new ones are listed after them):
 
@@ -240,6 +241,8 @@ Unattended switches (for automated verification and screenshot self-tests; the o
 **`--load-session=<file.pmw>`** / **`--save-session=<file.pmw>`**: Effect: load / save the workbench configuration.
 
 **`--page=<0..3>`**: Effect: switch to the given tab at the end (0 folders, 1 script, 2 run, 3 guide).
+
+**`--show-adv`**: Effect: expand the Advanced options panel automatically (used to screenshot the expanded layout).
 
 **`--auto`**: Effect: legacy switch, ignored.
 
@@ -476,8 +479,10 @@ Classified by source files:
 
 ## Workbench screenshots
 
-- Tab 1, folders and parameters: added folders on the left, all parameters with hints on the right.
+- Tab 1, folders and parameters: added folders on the left; only four basic settings on the right, unit paths detected automatically, advanced options collapsed.
   ![](docs/gui/01_dirs.png)
+- Tab 1 with advanced options expanded: depth, output/intermediate dirs, build modes, tester, emitpaths, defines and scan, all with defaults and browse buttons.
+  ![](docs/gui/05_advanced.png)
 - Tab 2, script preview: the generated .pms script, reusable from the command line.
   ![](docs/gui/02_script.png)
 - Tab 3, run and check: background generation and build, live log and status bar.
