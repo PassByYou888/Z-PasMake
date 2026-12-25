@@ -2,7 +2,7 @@
 
 > **Development philosophy: human-centered, AI-assisted.** All of Lao Zhang's projects follow this principle: without AI, people can still competently take over and continue the existing development. For example, you can take a repository's code and carry on development completely independently of AI, relying on the source code, documentation and standard engineering workflows; AI is a force that accelerates development, not a barrier to taking over a project.
 
-> Languages: [中文 README](README.md) | [Build Guide (English)](BUILD_en.md) | [构建文档（中文）](BUILD.md) | [Usage Guide (English)](USAGE_en.md) | [使用指南（中文）](USAGE.md) | [LLM entry point](llm.txt)
+> Languages: [Chinese README](README.md) | [Build Guide (English)](BUILD_en.md) | [Build Guide (Chinese)](BUILD.md) | [Usage Guide (English)](USAGE_en.md) | [Usage Guide (Chinese)](USAGE.md) | [LLM entry point](llm.txt)
 
 `pmmake` is a small project-file generator and build driver for Object Pascal.
 From one plain-text `.pms` file it writes the native project files that the
@@ -397,7 +397,7 @@ Console examples are self-verifying (`RESULT: PASS` / exit code 1 on failure);
 GUI examples accept `--auto` for an unattended click-and-check run.
 
 For step-by-step tutorials, troubleshooting and integration advice see the
-[Usage Guide (English)](USAGE_en.md) or [使用指南（中文）](USAGE.md).
+[Usage Guide (English)](USAGE_en.md) or [Usage Guide (Chinese)](USAGE.md).
 
 ---
 
